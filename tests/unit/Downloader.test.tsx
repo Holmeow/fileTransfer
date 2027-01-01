@@ -90,7 +90,7 @@ describe('Downloader', () => {
     act(() => peer.connection.close())
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      /uploader stopped sharing or lost their connection/,
+      /上传方已停止分享或连接中断/,
     )
     expect(screen.queryByRole('button', { name: '开始下载' })).toBeNull()
     expect(screen.getByRole('link', { name: /返回首页发起新传输/ })).toHaveAttribute(
