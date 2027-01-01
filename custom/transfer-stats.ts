@@ -8,16 +8,27 @@ export type TransferSnapshot = {
   series: number[]
 }
 
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  let value = bytes
+const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const
+
+export function pickSizeUnit(bytes: number): {
+  divisor: number
+  unit: (typeof SIZE_UNITS)[number]
+} {
+  let value = Number.isFinite(bytes) && bytes > 0 ? bytes : 0
   let i = 0
-  while (value >= 1024 && i < units.length - 1) {
+  while (value >= 1024 && i < SIZE_UNITS.length - 1) {
     value /= 1024
     i++
   }
-  return `${value.toFixed(i === 0 ? 0 : value < 10 ? 2 : 1)} ${units[i]}`
+  return { divisor: 1024 ** i, unit: SIZE_UNITS[i] }
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  const { divisor, unit } = pickSizeUnit(bytes)
+  const value = bytes / divisor
+  const digits = unit === 'B' ? 0 : value < 10 ? 2 : value < 100 ? 1 : 0
+  return `${value.toFixed(digits)} ${unit}`
 }
 
 export function formatSpeed(bytesPerSec: number): string {

@@ -1,11 +1,24 @@
-// >>> fileTransfer:begin — selectable relay/STUN service list
+// >>> fileTransfer:begin — radio + droplist + textfield relay/STUN selection
 import React, { JSX, useEffect, useState } from 'react'
 import {
-  addCustomProfile,
   loadRelayProfiles,
-  removeCustomProfile,
   RelayProfile,
+  sanitizeStunUrls,
 } from '../relay-profiles'
+
+type PickerMode = 'builtin' | 'custom'
+
+function makeCustomProfile(text: string): RelayProfile | null {
+  const urls = sanitizeStunUrls(text.split(/[,\s]+/))
+  if (!urls.length) return null
+  return {
+    id: 'custom-inline',
+    name: '自定义 STUN 服务',
+    description: urls.join(', '),
+    stunUrls: urls,
+    builtin: false,
+  }
+}
 
 export default function RelayProfilePicker({
   value,
@@ -15,7 +28,9 @@ export default function RelayProfilePicker({
   onChange: (profile: RelayProfile) => void
 }): JSX.Element {
   const [profiles, setProfiles] = useState<RelayProfile[]>([])
-  const [customInput, setCustomInput] = useState('')
+  const [mode, setMode] = useState<PickerMode>('builtin')
+  const [builtinId, setBuiltinId] = useState('')
+  const [customText, setCustomText] = useState('')
   const [hint, setHint] = useState('')
 
   useEffect(() => {
@@ -23,37 +38,52 @@ export default function RelayProfilePicker({
     loadRelayProfiles().then(({ profiles: list, defaultProfile }) => {
       if (!alive) return
       setProfiles(list)
+      setBuiltinId(defaultProfile.id)
       if (!value) onChange(defaultProfile)
     })
     return () => { alive = false }
   }, [])
 
-  const refresh = (): void => {
-    loadRelayProfiles().then(({ profiles: list }) => setProfiles(list))
+  const builtins = profiles.filter((p) => p.builtin)
+  const selectedBuiltin =
+    builtins.find((p) => p.id === builtinId) || builtins[0] || null
+
+  const selectBuiltin = (id: string): void => {
+    setBuiltinId(id)
+    const p = builtins.find((item) => item.id === id)
+    if (p) onChange(p)
   }
 
-  const handleAdd = (): void => {
-    const text = customInput.trim()
-    if (!text) return
-    const hasTurn = /^turns?:/i.test(text)
-    const created = addCustomProfile(text)
-    if (!created) {
-      setHint('请输入 STUN 地址，例如 stun:your-server.com:3478')
+  const switchMode = (next: PickerMode): void => {
+    setMode(next)
+    if (next === 'builtin') {
+      setHint('')
+      if (selectedBuiltin) onChange(selectedBuiltin)
       return
     }
-    setHint(hasTurn
-      ? '已添加其中的 STUN 地址；为保护隐私与流量，TURN 中继不会承载文件数据。'
-      : '已添加自定义服务器。')
-    setCustomInput('')
-    refresh()
-    onChange(created)
+    const p = makeCustomProfile(customText)
+    if (p) {
+      setHint('')
+      onChange(p)
+    } else {
+      setHint('请输入 STUN 地址，例如 stun:your-server.com:3478')
+    }
   }
 
-  const handleRemove = (id: string): void => {
-    removeCustomProfile(id)
-    const next = profiles.filter((p) => p.id !== id)
-    setProfiles(next)
-    if (value?.id === id && next.length) onChange(next[0])
+  const updateCustom = (text: string): void => {
+    setCustomText(text)
+    const hasTurn = /^turns?:/i.test(text.trim())
+    const p = makeCustomProfile(text)
+    if (p) {
+      setHint(hasTurn
+        ? '仅采纳其中的 stun: 地址；为保护隐私与流量，TURN 中继不会承载文件数据。'
+        : '已应用自定义 STUN 地址。')
+      onChange(p)
+    } else {
+      setHint(text.trim()
+        ? '请输入有效的 stun: 地址，例如 stun:your-server.com:3478'
+        : '请输入 STUN 地址，例如 stun:your-server.com:3478')
+    }
   }
 
   return (
@@ -63,66 +93,66 @@ export default function RelayProfilePicker({
           中继 / 信令服务选择
         </h3>
         <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-          默认使用当前服务器的自建中继与信令服务。列表仅用于选择建连辅助（STUN / 信令）；
+          默认使用本服务器自建的中继与信令服务。此处仅选择建连辅助（STUN / 信令）；
           文件数据始终在双方浏览器之间端到端直连，不会经过中继服务器转发。
         </p>
       </div>
-      <ul className="space-y-1.5 max-h-56 overflow-y-auto">
-        {profiles.map((p) => {
-          const checked = value?.id === p.id
-          return (
-            <li key={p.id}>
-              <label
-                className={`flex items-start gap-2 rounded-md border px-3 py-2 cursor-pointer text-xs ${
-                  checked
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40'
-                    : 'border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="ft-relay-profile"
-                  checked={checked}
-                  onChange={() => onChange(p)}
-                  className="mt-0.5"
-                />
-                <span className="flex-1 min-w-0 text-stone-800 dark:text-stone-100">
-                  <span className="font-medium block">{p.name}</span>
-                  <span className="block text-[11px] text-stone-500 dark:text-stone-400 break-all">
-                    {p.description}
-                  </span>
-                </span>
-                {!p.builtin && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.preventDefault(); handleRemove(p.id) }}
-                    className="text-[11px] text-red-600 dark:text-red-400 hover:underline"
-                  >
-                    移除
-                  </button>
-                )}
-              </label>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={customInput}
-          onChange={(e) => setCustomInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleAdd() }}
-          placeholder="添加自定义 STUN 地址，如 stun:host:3478"
-          className="flex-1 min-w-0 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 py-1.5 text-xs text-stone-800 dark:text-stone-100"
-        />
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="rounded-md bg-stone-800 dark:bg-stone-200 text-white dark:text-stone-900 px-3 py-1.5 text-xs font-medium"
-        >
-          添加
-        </button>
+
+      <div className="flex items-center gap-5 text-xs text-stone-800 dark:text-stone-100">
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="radio"
+            name="ft-relay-mode"
+            checked={mode === 'builtin'}
+            onChange={() => switchMode('builtin')}
+          />
+          <span>内置</span>
+        </label>
+        <label className="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="radio"
+            name="ft-relay-mode"
+            checked={mode === 'custom'}
+            onChange={() => switchMode('custom')}
+          />
+          <span>自定义</span>
+        </label>
       </div>
+
+      {mode === 'builtin' ? (
+        <div className="space-y-1.5">
+          <select
+            aria-label="内置中继与信令服务"
+            value={selectedBuiltin?.id || ''}
+            onChange={(e) => selectBuiltin(e.target.value)}
+            className="w-full rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs text-stone-800 dark:text-stone-100"
+          >
+            {builtins.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          {selectedBuiltin && (
+            <p className="text-[11px] text-stone-500 dark:text-stone-400 break-all">
+              {selectedBuiltin.description}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <input
+            type="text"
+            value={customText}
+            onChange={(e) => updateCustom(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault() }}
+            placeholder="填写 STUN 地址，如 stun:your-server.com:3478"
+            className="w-full rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs text-stone-800 dark:text-stone-100"
+          />
+          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+            仅支持 stun: 地址（多个用逗号分隔）；信令仍使用本服务器。
+          </p>
+        </div>
+      )}
+
       {hint && <p className="text-[11px] text-stone-500 dark:text-stone-400">{hint}</p>}
     </div>
   )

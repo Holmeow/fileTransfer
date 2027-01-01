@@ -146,7 +146,7 @@ async function httpProbe(urls: string[], family: 'v4' | 'v6', timeoutMs = 4500):
   }
 }
 
-export async function detectNetwork(stunUrls: string[]): Promise<ProbeResult[]> {
+export async function detectNetwork(): Promise<ProbeResult[]> {
   const out: ProbeResult[] = []
   out.push({
     ok: typeof RTCPeerConnection === 'function',
@@ -168,17 +168,10 @@ export async function detectNetwork(stunUrls: string[]): Promise<ProbeResult[]> 
       httpProbe(NETWORK_CHECK_URLS.v6, 'v6'),
     ])
     out.push({ ok: Boolean(v4), label: '公网 IPv4', detail: v4 || '未检测到', ms: 0, address: v4 || undefined, kind: 'network' })
-    out.push({ ok: Boolean(v6), label: '公网 IPv6', detail: v6 || '未检测到（跨网直连可能需 TURN）', ms: 0, address: v6 || undefined, kind: 'network' })
+    out.push({ ok: Boolean(v6), label: '公网 IPv6', detail: v6 || '未检测到（跨网直连依赖 IPv4 打洞）', ms: 0, address: v6 || undefined, kind: 'network' })
   } catch {
     out.push({ ok: false, label: '公网连通性', detail: '探测失败', ms: 0, kind: 'network' })
   }
-  const mappings = await Promise.all(
-    stunUrls.slice(0, 3).map(async (url) => {
-      const r = await probeIceServer(url, { urls: url }, 'all', 'srflx', 5000)
-      return { ...r, label: `STUN 映射 · ${url.replace(/^stun:/, '')}` }
-    }),
-  )
-  out.push(...mappings)
   return out
 }
 

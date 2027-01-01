@@ -9,7 +9,7 @@ low-risk.
 1. New code lives in `custom/` (stats, charts, network/relay probes, ICE config helper).
 2. Edits to upstream files are wrapped in `// >>> fileTransfer:begin` …
    `// <<< fileTransfer:end` (or `{/* fileTransfer:begin … end */}` in JSX).
-3. The original `src/routes/api.ice.ts` is preserved in `custom/upstream-original/`.
+3. The original `src/routes/api.ice.ts` and `src/components/Spinner.tsx` are preserved in `custom/upstream-original/`.
 4. No private IP, hostname, relay address, or credential is committed. All
    deployment-specific settings come from the server-local environment file
    (see `.env.example` for placeholders only).
@@ -42,6 +42,7 @@ conflict is confined to the small marked blocks.
 - `src/components/Uploader.tsx` — stats hook + render
 - `src/routes/api.ice.ts` — STUN-only guarded ICE config
 - `vite.config.ts` — optional `router.basepath` from `VITE_BASEPATH`
+- `src/components/Spinner.tsx` — replaced pizza illustration with colorful bidirectional transfer art
 - `public/favicon.ico`, `public/images/*` — replaced branding assets
 
 ## New files
@@ -54,7 +55,7 @@ conflict is confined to the small marked blocks.
 - `custom/relay-probe.ts` — read-only STUN/TURN/WebSocket/IPv4/IPv6 probes (parallel)
 - `custom/components/NetworkPanel.tsx` — two separate buttons: current network & relay network
 - `custom/relay-profiles.ts` — selectable relay/STUN profiles with `stun:`-only guard
-- `custom/components/RelayProfilePicker.tsx` — list UI after files are selected
+- `custom/components/RelayProfilePicker.tsx` — radio (内置/自定义) + select/textfield UI after files are selected
 - `custom/peerjs-server.mjs` — loopback-only PeerJS signaling wrapper
 - `custom/server/ice.ts` — STUN-only ICE config & env parsing
 - `src/routes/api.relays.ts` — endpoint returning probe targets from server env

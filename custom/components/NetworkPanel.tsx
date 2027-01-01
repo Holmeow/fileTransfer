@@ -83,9 +83,8 @@ function DiagnosticsButtons(): JSX.Element {
         seen.add(r.url)
         return true
       })
-      const stunUrls = allRelays.filter((r) => r.kind === 'stun').map((r) => r.url)
       if (target === 'network') {
-        setResults(await detectNetwork(stunUrls))
+        setResults(await detectNetwork())
       } else {
         const [sig, rel] = await Promise.all([
           probeSignal(signalProbeUrl(ice)),
@@ -102,8 +101,8 @@ function DiagnosticsButtons(): JSX.Element {
 
   const title = mode === 'network' ? '当前网络检测' : '中继网络检测'
   const note = mode === 'network'
-    ? '检测本机 WebRTC 能力、公网 IPv4/IPv6 与 STUN 地址映射；不传输任何文件数据。'
-    : '检测信令服务器与自建/公共 STUN、TURN 的连通状态。文件数据仅端到端直连，绝不经过中继转发；TURN 仅用于状态探测。'
+    ? '检测本机 WebRTC 能力、安全上下文与公网 IPv4/IPv6；不传输任何文件数据。'
+    : '检测信令服务器与自建/公共 STUN、TURN 的连通状态及 NAT 映射地址。文件数据仅端到端直连，绝不经过中继转发；TURN 仅用于状态探测。'
 
   return (
     <>
