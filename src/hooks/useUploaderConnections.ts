@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { UploadedFile, UploaderConnection, UploaderTransport } from '../types'
 import { getFileName } from '../fs'
+// >>> fileTransfer:begin — subpath support
+import { BASE_PATH } from '../../custom/base-path'
+// <<< fileTransfer:end
 import {
   ConnectionState,
   ShareableFile,
@@ -62,7 +65,7 @@ export function useUploaderConnections(
       // Hard-redirect the uploader to the reported page to prevent them from
       // uploading more files.
       onReport: () => {
-        location.href = '/reported'
+        location.href = `${BASE_PATH}/reported`
       },
     })
   }, [peer, files, password, logger, location])

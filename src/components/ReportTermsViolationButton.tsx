@@ -3,6 +3,9 @@ import { useWebRTCPeer } from './WebRTCProvider'
 import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import CancelButton from './CancelButton'
+// >>> fileTransfer:begin — subpath support
+import { BASE_PATH } from '../../custom/base-path'
+// <<< fileTransfer:end
 
 export default function ReportTermsViolationButton({
   uploaderPeerID,
@@ -27,7 +30,7 @@ export default function ReportTermsViolationButton({
         body: JSON.stringify({ slug }),
       })
       if (!response.ok) {
-        throw new Error('Failed to report violation')
+        throw new Error('举报失败')
       }
       return response.json()
     },
@@ -48,16 +51,16 @@ export default function ReportTermsViolationButton({
       // Set a timeout to redirect after 2 seconds even if connection doesn't open
       const timeout = setTimeout(() => {
         conn.close()
-        location.href = '/reported'
+        location.href = `${BASE_PATH}/reported`
       }, 2000)
 
       conn.on('open', () => {
         clearTimeout(timeout)
         conn.close()
-        location.href = '/reported'
+        location.href = `${BASE_PATH}/reported`
       })
     } catch (error) {
-      console.error('Failed to report violation', error)
+      console.error('举报失败', error)
       setIsReporting(false)
     }
   }, [peer, uploaderPeerID, reportMutation, location])
@@ -68,9 +71,9 @@ export default function ReportTermsViolationButton({
         <button
           onClick={() => setShowModal(true)}
           className="text-sm text-red-600 dark:text-red-400 hover:underline transition-colors duration-200"
-          aria-label="Report terms violation"
+          aria-label="举报违规传输"
         >
-          Report suspicious pizza delivery
+          举报可疑传输
         </button>
       </div>
 
@@ -90,38 +93,37 @@ export default function ReportTermsViolationButton({
               id="modal-title"
               className="text-xl font-bold mb-4 text-stone-900 dark:text-stone-50"
             >
-              Found a suspicious delivery?
+              发现可疑传输？
             </h2>
 
             <div className="space-y-4 text-stone-700 dark:text-stone-300">
               <p>
-                Before reporting this delivery, please note our FilePizza terms:
+                举报前请确认 fileTransfer 使用条款：
               </p>
 
               <ul className="list-none space-y-3">
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">✅</span>
                   <span className="text-sm">
-                    Only upload files you have the right to share
+                    仅上传你有权分享的文件
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">🔒</span>
                   <span className="text-sm">
-                    Share download links only with known recipients
+                    仅将下载链接分享给已知接收方
                   </span>
                 </li>
                 <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
                   <span className="text-base">⚠️</span>
                   <span className="text-sm">
-                    No illegal or harmful content allowed
+                    禁止传输违法或有害内容
                   </span>
                 </li>
               </ul>
 
               <p>
-                If you've spotted a violation of these terms, click Report to
-                halt its delivery.
+                如确认存在违规，请点击「举报」以立即终止此次传输。
               </p>
             </div>
 
@@ -131,9 +133,9 @@ export default function ReportTermsViolationButton({
                 disabled={isReporting}
                 onClick={handleReport}
                 className={`px-4 py-2 bg-linear-to-b from-red-500 to-red-600 text-white rounded-md border border-red-600 shadow-sm text-shadow disabled:opacity-50 disabled:cursor-not-allowed enabled:hover:from-red-500 enabled:hover:to-red-700 enabled:hover:shadow-md transition-all duration-200`}
-                aria-label="Confirm report"
+                aria-label="确认举报"
               >
-                {isReporting ? 'Reporting...' : 'Report'}
+                {isReporting ? '举报中…' : '举报'}
               </button>
             </div>
           </div>

@@ -177,7 +177,7 @@ describe('useDownloader', () => {
       await openDownloader()
     act(() => peer.emit('error', new Error('Could not connect to peer id')))
     expect(result.current.errorMessage).toContain(
-      'Could not connect to the uploader',
+      '无法连接上传方',
     )
     act(() => connection.accept())
     receive({ invalid: true })
@@ -289,7 +289,7 @@ it('rejects a premature final chunk instead of completing a truncated download',
 
   await waitFor(() =>
     expect(result.current.errorMessage).toBe(
-      'The download could not be completed.',
+      '下载未能完成。',
     ),
   )
   expect(result.current.isDone).toBe(false)
@@ -324,7 +324,7 @@ it('aborts the ZIP destination when a later file contains an invalid final chunk
   chunk(second.fileName, 0, [67], true)
   await waitFor(() =>
     expect(result.current.errorMessage).toBe(
-      'The download could not be completed.',
+      '下载未能完成。',
     ),
   )
   expect(abortReasons).toEqual([

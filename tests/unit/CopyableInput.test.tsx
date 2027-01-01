@@ -15,7 +15,7 @@ describe('CopyableInput', () => {
   it('copies text when button clicked', async () => {
     const { getByText } = render(<CopyableInput label="URL" value="hello" />)
     await act(async () => {
-      fireEvent.click(getByText('Copy'))
+      fireEvent.click(getByText('复制'))
     })
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('hello')
   })

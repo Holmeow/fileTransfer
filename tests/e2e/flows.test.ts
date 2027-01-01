@@ -5,7 +5,7 @@ import { createBrowserContexts, selectFile, startUpload } from './helpers'
 test.describe('the upload page', () => {
   test('explains the terms before uploading', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'View upload terms' }).click()
+    await page.getByRole('button', { name: '查看上传条款' }).click()
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -13,7 +13,7 @@ test.describe('the upload page', () => {
     // Either the dialog closes on Escape or through its own close button.
     if (await dialog.isVisible()) {
       await dialog
-        .getByRole('button', { name: /close|ok|got it|agree/i })
+        .getByRole('button', { name: /我知道了/ })
         .first()
         .click()
     }
@@ -36,7 +36,7 @@ test.describe('the upload page', () => {
     await expect(page.getByText('two.txt')).toHaveCount(0)
     await expect(page.getByText(/start uploading 1 file/)).toBeVisible()
 
-    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: '取消' }).click()
     await expect(page.locator('#drop-zone-button')).toBeVisible()
     await expect(page.getByText('one.txt')).toHaveCount(0)
   })
@@ -47,10 +47,10 @@ test.describe('the upload page', () => {
 
     await expect(page.getByText(/You are uploading 1 file/)).toBeVisible()
     await expect(
-      page.getByText('Leave this tab open. FilePizza does not store files.'),
+      page.getByText('请保持此标签页打开。fileTransfer 不会在服务器存储或转发任何文件数据。'),
     ).toBeVisible()
     await expect(page.getByText('pizza.txt')).toBeVisible()
-    await expect(page.getByText('0 Downloading, 0 Total')).toBeVisible()
+    await expect(page.getByText('正在下载 0 人 · 共 0 个连接')).toBeVisible()
   })
 
   test('can stop sharing and start again with a new link', async ({
@@ -62,7 +62,7 @@ test.describe('the upload page', () => {
       await selectFile(uploaderPage, 'again.txt', 'second time lucky')
       const firstUrl = await startUpload(uploaderPage)
 
-      await uploaderPage.getByRole('button', { name: /stop upload/i }).click()
+      await uploaderPage.getByRole('button', { name: /停止上传/ }).click()
       // Back at the confirmation page with the file still selected.
       await expect(
         uploaderPage.getByText(/You are about to start uploading 1 file/),
@@ -116,7 +116,7 @@ test.describe('the download page', () => {
       expect(zip.includes(Buffer.from('aaa'))).toBe(true)
       expect(zip.includes(Buffer.from('bbb'))).toBe(true)
       await expect(
-        downloaderPage.getByText(/You downloaded 2 files/),
+        downloaderPage.getByText(/已下载 2 files/),
       ).toBeVisible()
     } finally {
       await cleanup()
@@ -139,16 +139,16 @@ test.describe('the download page', () => {
       })
 
       await downloaderPage
-        .getByRole('button', { name: 'Report terms violation' })
+        .getByRole('button', { name: '举报违规传输' })
         .click()
       await downloaderPage
-        .getByRole('button', { name: 'Confirm report' })
+        .getByRole('button', { name: '确认举报' })
         .click()
 
       for (const page of [downloaderPage, uploaderPage, other]) {
         await expect(page).toHaveURL(/\/reported$/, { timeout: 15000 })
         await expect(
-          page.getByText('This delivery has been halted.'),
+          page.getByText('该传输已被终止。'),
         ).toBeVisible()
       }
 
@@ -164,8 +164,8 @@ test.describe('the download page', () => {
 
 test('the reported page links back home', async ({ page }) => {
   await page.goto('/reported')
-  await expect(page.getByText('This delivery has been halted.')).toBeVisible()
-  await page.getByRole('link', { name: /serve up a fresh slice/i }).click()
+  await expect(page.getByText('该传输已被终止。')).toBeVisible()
+  await page.getByRole('link', { name: /返回首页发起新传输/ }).click()
   await expect(page).toHaveURL('/')
 })
 
@@ -177,14 +177,14 @@ test.describe('appearance', () => {
     await page.goto('/')
     await expect(page.locator('html')).not.toHaveClass(/dark/)
 
-    await page.getByRole('button', { name: 'Toggle mode' }).click()
+    await page.getByRole('button', { name: '切换深浅色模式' }).click()
     await expect(page.locator('html')).toHaveClass(/dark/)
 
     // The choice survives a reload, without waiting for hydration.
     await page.reload()
     await expect(page.locator('html')).toHaveClass(/dark/)
 
-    await page.getByRole('button', { name: 'Toggle mode' }).click()
+    await page.getByRole('button', { name: '切换深浅色模式' }).click()
     await expect(page.locator('html')).not.toHaveClass(/dark/)
   })
 

@@ -14,7 +14,6 @@ import { useMemo } from 'react'
 import { getFileName } from '../fs'
 import TitleText from '../components/TitleText'
 import SubtitleText from '../components/SubtitleText'
-import { pluralize } from '../utils/pluralize'
 import TermsAcceptance from '../components/TermsAcceptance'
 import AddFilesButton from '../components/AddFilesButton'
 // >>> fileTransfer:begin — user-selected relay/STUN profiles
@@ -40,7 +39,7 @@ function InitialState({
   return (
     <PageWrapper>
       <div className="flex flex-col items-center space-y-1 max-w-md">
-        <TitleText>Peer-to-peer file transfers in your browser.</TitleText>
+        <TitleText>在浏览器中直接点对点传输文件，无需安装，不经服务器。</TitleText>
       </div>
       <DropZone onDrop={onDrop} />
       <TermsAcceptance />
@@ -86,8 +85,7 @@ function ConfirmUploadState({
   return (
     <PageWrapper>
       <TitleText>
-        You are about to start uploading{' '}
-        {pluralize(uploadedFiles.length, 'file', 'files')}.{' '}
+        即将上传 {uploadedFiles.length} 个文件。{' '}
         <AddFilesButton onAdd={onAddFiles} />
       </TitleText>
       <UploadFileList files={fileListData} onRemove={onRemoveFile} />
@@ -122,11 +120,11 @@ function UploadingState({
   return (
     <PageWrapper>
       <TitleText>
-        You are uploading {pluralize(uploadedFiles.length, 'file', 'files')}.
+        正在上传 {uploadedFiles.length} 个文件。
       </TitleText>
       <SubtitleText>
         {/* fileTransfer:begin — branding */}
-        Leave this tab open. fileTransfer does not store files.
+        请保持此标签页打开。fileTransfer 不会在服务器存储或转发任何文件数据。
         {/* fileTransfer:end */}
       </SubtitleText>
       <UploadFileList files={fileListData} />

@@ -23,9 +23,9 @@ describe('ConnectionListItem', () => {
     expect(
       getByText((c, e) => e?.textContent === 'Chrome v120'),
     ).toBeInTheDocument()
-    expect(getByText('Current file: 50%')).toBeInTheDocument()
-    expect(getByText('UPLOADING')).toBeInTheDocument()
-    expect(getByText('Completed: 1 / 2 files')).toBeInTheDocument()
+    expect(getByText('当前文件：50%')).toBeInTheDocument()
+    expect(getByText('上传中')).toBeInTheDocument()
+    expect(getByText('已完成 1 / 2 个文件')).toBeInTheDocument()
   })
 })
 
@@ -47,7 +47,7 @@ it.each([
       }}
     />,
   )
-  expect(getByText(status.replace(/_/g, ' '))).toHaveClass(color)
+  expect(getByText(({ PENDING: '等待中', READY: '就绪', PAUSED: '已暂停', UPLOADING: '上传中', DONE: '已完成', AUTHENTICATING: '验证中', INVALID_PASSWORD: '密码错误', CLOSED: '已关闭' } as Record<string, string>)[status] ?? status)).toHaveClass(color)
   expect(getByText('v142')).toBeInTheDocument()
   expect(queryByText(/Current file/)).toBeNull()
 })
@@ -56,5 +56,5 @@ it('falls back to the generic downloader label when the version is missing', () 
   const { getByText } = render(
     <ConnectionListItem conn={{ ...baseConn, browserVersion: undefined }} />,
   )
-  expect(getByText('Downloader')).toBeInTheDocument()
+  expect(getByText('下载方')).toBeInTheDocument()
 })

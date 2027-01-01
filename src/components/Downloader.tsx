@@ -10,7 +10,6 @@ import ProgressBar from './ProgressBar'
 import TitleText from './TitleText'
 import SubtitleText from './SubtitleText'
 import ReturnHome from './ReturnHome'
-import { pluralize } from '../utils/pluralize'
 import { ErrorMessage } from './ErrorMessage'
 // >>> fileTransfer:begin — transfer stats
 import TransferStats from '../../custom/components/TransferStats'
@@ -39,46 +38,40 @@ export function ConnectingToUploader({
   }, [showTroubleshootingAfter])
 
   if (!showTroubleshooting) {
-    return <Loading text="Connecting to uploader..." />
+    return <Loading text="正在连接上传方…" />
   }
 
   return (
     <>
-      <Loading text="Connecting to uploader..." />
+      <Loading text="正在连接上传方…" />
 
       <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg p-8 max-w-md w-full">
         <h2 className="text-xl font-bold mb-4 text-stone-900 dark:text-stone-50">
-          Having trouble connecting?
+          连接遇到问题？
         </h2>
 
         <div className="space-y-4 text-stone-700 dark:text-stone-300">
           <p>
-            FilePizza uses direct peer-to-peer connections, but sometimes the
-            connection can get stuck. Here are some possible reasons this can
-            happen:
+            fileTransfer 使用浏览器之间的直连传输，有时连接可能受阻。常见原因如下：
           </p>
 
           <ul className="list-none space-y-3">
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🚪</span>
               <span className="text-sm">
-                The uploader may have closed their browser, lost connectivity,
-                or stopped the upload. FilePizza requires the uploader to stay
-                online continuously because files are transferred directly
-                between browsers.
+                上传方可能已关闭浏览器、网络中断或停止了上传。由于文件在浏览器之间直接传输，上传方需全程保持在线。
               </span>
             </li>
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🔒</span>
               <span className="text-sm">
-                Your network might have strict firewalls or NAT settings, such
-                as having UPnP disabled
+                当前网络防火墙或 NAT 设置较严格（例如未开启 UPnP）
               </span>
             </li>
             <li className="flex items-start gap-3 px-4 py-2 rounded-lg bg-stone-100 dark:bg-stone-800">
               <span className="text-base">🌐</span>
               <span className="text-sm">
-                Some corporate or school networks block peer-to-peer connections
+                部分公司或校园网络禁止点对点直连
               </span>
             </li>
           </ul>
@@ -101,7 +94,7 @@ export function DownloadComplete({
   return (
     <>
       <TitleText>
-        You downloaded {pluralize(filesInfo.length, 'file', 'files')}.
+        已下载 {filesInfo.length} 个文件。
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
@@ -134,7 +127,7 @@ export function DownloadInProgress({
   return (
     <>
       <TitleText>
-        You are downloading {pluralize(filesInfo.length, 'file', 'files')}.
+        正在下载 {filesInfo.length} 个文件。
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
@@ -162,8 +155,7 @@ export function ReadyToDownload({
   return (
     <>
       <TitleText>
-        You are about to start downloading{' '}
-        {pluralize(filesInfo.length, 'file', 'files')}.
+        即将下载 {filesInfo.length} 个文件。
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <UploadFileList files={filesInfo} />
@@ -191,7 +183,7 @@ export function PasswordEntry({
 
   return (
     <>
-      <TitleText>This download requires a password.</TitleText>
+      <TitleText>此次下载需要密码。</TitleText>
       <div className="flex flex-col space-y-5 w-full">
         <form
           action="#"
@@ -268,8 +260,8 @@ export default function Downloader({
   if (isStopped) {
     return (
       <>
-        <TitleText>You stopped this download.</TitleText>
-        <SubtitleText>Reload the page to start it again.</SubtitleText>
+        <TitleText>你已停止此次下载。</TitleText>
+        <SubtitleText>刷新页面即可重新开始。</SubtitleText>
         <ReturnHome />
       </>
     )
@@ -297,5 +289,5 @@ export default function Downloader({
     return <ConnectingToUploader />
   }
 
-  return <Loading text="Uh oh... Something went wrong." />
+  return <Loading text="出现异常，请刷新页面重试。" />
 }

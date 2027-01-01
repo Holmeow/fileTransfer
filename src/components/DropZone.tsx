@@ -81,7 +81,7 @@ export default function DropZone({
           isDragging ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
-        Drop to select {fileCount} file{fileCount !== 1 ? 's' : ''}
+        松开鼠标即可选择 {fileCount} 个文件
       </div>
       <input
         type="file"
@@ -96,7 +96,7 @@ export default function DropZone({
         onClick={handleClick}
       >
         <span className="text-center text-stone-700 dark:text-stone-200">
-          Drop a file or folder
+          拖入文件或文件夹，或点击选择
         </span>
       </button>
     </>

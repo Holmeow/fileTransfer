@@ -178,7 +178,15 @@ export async function detectNetwork(): Promise<ProbeResult[]> {
 export async function probeRelays(relays: RelayConfig[]): Promise<ProbeResult[]> {
   return Promise.all(
     relays.map((r) =>
-      r.kind === 'turn'
+      r.kind === 'turn' && !r.credential
+        ? Promise.resolve({
+            ok: false,
+            label: r.name,
+            detail: 'TURN 凭据不向浏览器下发，状态由服务端探测',
+            ms: 0,
+            kind: 'turn' as const,
+          })
+        : r.kind === 'turn'
         ? probeIceServer(
             r.name,
             { urls: r.url, username: r.username || '', credential: r.credential || '' },

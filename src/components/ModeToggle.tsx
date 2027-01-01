@@ -46,7 +46,7 @@ export function ModeToggle(): JSX.Element {
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
       className="fixed top-4 right-4 border rounded-md w-6 h-6 flex items-center justify-center"
     >
-      <span className="sr-only">Toggle mode</span>
+      <span className="sr-only">切换深浅色模式</span>
       <LightModeIcon />
       <DarkModeIcon />
     </button>

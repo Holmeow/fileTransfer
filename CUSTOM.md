@@ -42,7 +42,12 @@ conflict is confined to the small marked blocks.
 - `src/components/Uploader.tsx` — stats hook + render
 - `src/routes/api.ice.ts` — STUN-only guarded ICE config
 - `vite.config.ts` — optional `router.basepath` from `VITE_BASEPATH`
-- `src/components/Spinner.tsx` — replaced pizza illustration with colorful bidirectional transfer art
+- `src/components/Spinner.tsx` — replaced pizza illustration with shared pizza-style tech artwork
+- `src/components/Wordmark.tsx` — new brand wordmark using shared artwork
+- `src/components/WebRTCProvider.tsx` — lazy-loads PeerJS to shrink the initial bundle
+- `src/hooks/useDownloader.ts`, `src/hooks/useUploaderConnections.ts`, `src/components/ReportTermsViolationButton.tsx` — basepath-aware `/reported` redirect
+- `README.md` — Chinese documentation (command lines and identifiers left unchanged)
+- all `src/components/*`, `src/routes/*`, `src/hooks/useDownloader.ts` — user-visible UI strings localized to Chinese
 - `public/favicon.ico`, `public/images/*` — replaced branding assets
 
 ## New files
@@ -57,8 +62,9 @@ conflict is confined to the small marked blocks.
 - `custom/relay-profiles.ts` — selectable relay/STUN profiles with `stun:`-only guard
 - `custom/components/RelayProfilePicker.tsx` — radio (内置/自定义) + select/textfield UI after files are selected
 - `custom/peerjs-server.mjs` — loopback-only PeerJS signaling wrapper
-- `custom/server/ice.ts` — STUN-only ICE config & env parsing
-- `src/routes/api.relays.ts` — endpoint returning probe targets from server env
+- `custom/server/ice.ts` — STUN-only ICE config, env parsing, credential-free server-side TURN UDP status probe
+- `custom/components/TransferArtwork.tsx` — single shared SVG artwork (pizza-style tech pattern + bold white reference lines) with unique `useId()` SVG ids
+- `src/routes/api.relays.ts` — endpoint returning probe targets (no TURN credentials) plus server-side TURN reachability status
 
 ## Subpath deployment (`/fileTransfer`)
 
@@ -74,4 +80,7 @@ only for PeerJS `/fileTransfer/peerjs*`.
 `src/routes/api.ice.ts` returns only `stun:` entries. `turn:` / `turns:` URLs are
 never handed to a PeerJS/WebRTC transfer connection, therefore file data can
 never be relayed through any server. The `/api/relays` endpoint exists solely for
-read-only status probing in the UI; those probe connections never carry files.
+read-only status probing in the UI; it never returns TURN `username` / `credential`
+to the browser. TURN reachability is checked server-side with an unauthenticated
+RFC 5389 STUN Binding Request over UDP (`probeTurnServersFromEnv`), and the browser
+only receives `{ ok, ms, address }`. Client probe connections never carry files.

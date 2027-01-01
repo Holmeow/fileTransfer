@@ -37,6 +37,7 @@ function StatusRow({ r }: { r: ProbeResult }): JSX.Element {
 async function loadServerConfig(): Promise<{
   ice: IceConfig
   serverRelays: RelayConfig[]
+  turnStatus: Array<{ name: string; url: string; ok: boolean; ms: number; address?: string }>
 }> {
   const [iceRes, relayRes] = await Promise.all([
     fetch('/api/ice', { method: 'POST' }),
@@ -44,10 +45,17 @@ async function loadServerConfig(): Promise<{
   ])
   if (!iceRes.ok) throw new Error('无法获取 ICE 配置')
   const ice = (await iceRes.json()) as IceConfig
-  const serverRelays: RelayConfig[] = relayRes.ok
-    ? ((await relayRes.json()) as { relays?: RelayConfig[] }).relays || []
-    : []
-  return { ice, serverRelays }
+  const body = relayRes.ok
+    ? ((await relayRes.json()) as {
+        relays?: RelayConfig[]
+        turnStatus?: Array<{ name: string; url: string; ok: boolean; ms: number; address?: string }>
+      })
+    : {}
+  return {
+    ice,
+    serverRelays: (body.relays || []).filter((r) => r.kind === 'stun'),
+    turnStatus: body.turnStatus || [],
+  }
 }
 
 function signalProbeUrl(ice: IceConfig): string {
@@ -76,21 +84,30 @@ function DiagnosticsButtons(): JSX.Element {
     setError('')
     setResults([])
     try {
-      const { ice, serverRelays } = await loadServerConfig()
-      const seen = new Set<string>()
-      const allRelays = [...serverRelays, ...publicStunConfigs()].filter((r) => {
-        if (seen.has(r.url)) return false
-        seen.add(r.url)
-        return true
-      })
       if (target === 'network') {
         setResults(await detectNetwork())
       } else {
+        const { ice, serverRelays, turnStatus } = await loadServerConfig()
+        const seen = new Set<string>()
+        const allRelays = [...serverRelays, ...publicStunConfigs()].filter((r) => {
+          if (seen.has(r.url)) return false
+          seen.add(r.url)
+          return true
+        })
+        const turnRows: ProbeResult[] = turnStatus.map((t) => ({
+          ok: t.ok,
+          label: t.name,
+          detail: t.ok
+            ? `服务端可达 · ${t.ms} ms${t.address ? ` · 映射 ${t.address}` : ''}（凭据不对外下发，文件数据不走 TURN）`
+            : `服务端 UDP 探测超时 · ${t.ms} ms（凭据不对外下发，文件数据不走 TURN）`,
+          ms: t.ms,
+          kind: 'turn',
+        }))
         const [sig, rel] = await Promise.all([
           probeSignal(signalProbeUrl(ice)),
           probeRelays(allRelays),
         ])
-        setResults([sig, ...rel])
+        setResults([sig, ...rel, ...turnRows])
       }
     } catch (e) {
       setError(String(e))

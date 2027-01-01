@@ -38,7 +38,7 @@ export default function AddFilesButton({
         onClick={handleClick}
         className="underline text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors duration-200"
       >
-        Add more files
+        继续添加文件
       </button>
     </>
   )

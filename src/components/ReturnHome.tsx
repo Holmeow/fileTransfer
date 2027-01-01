@@ -8,7 +8,7 @@ export default function ReturnHome(): JSX.Element {
         to="/"
         className="text-stone-500 dark:text-stone-200 hover:underline"
       >
-        Serve up a fresh slice &raquo;
+        返回首页发起新传输 &raquo;
       </Link>
     </div>
   )

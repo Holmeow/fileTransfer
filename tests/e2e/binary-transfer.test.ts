@@ -77,7 +77,7 @@ for (const testCase of testCases) {
       }
 
       await expect(
-        uploaderPage.getByText('DONE', { exact: true }),
+        uploaderPage.getByText('已完成', { exact: true }),
       ).toBeVisible()
       await expect(
         uploaderPage.getByText(

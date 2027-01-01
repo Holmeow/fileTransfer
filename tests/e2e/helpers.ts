@@ -32,7 +32,7 @@ export async function uploadFile(
   // Navigate to home page
   await page.goto('http://localhost:3000/')
   await expect(
-    page.getByText('Peer-to-peer file transfers in your browser.'),
+    page.getByText('在浏览器中直接点对点传输文件，无需安装，不经服务器。'),
   ).toBeVisible()
 
   // Wait for drop zone button to be ready
@@ -154,7 +154,7 @@ export async function verifyTransferCompletion(
   downloaderPage: Page,
 ): Promise<void> {
   // Verify download completion on downloader side
-  await expect(downloaderPage.getByText(/You downloaded/i)).toBeVisible({
+  await expect(downloaderPage.getByText(/已下载/i)).toBeVisible({
     timeout: 10000,
   })
 }

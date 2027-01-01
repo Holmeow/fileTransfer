@@ -25,7 +25,7 @@ describe('Uploader', () => {
       </QueryClientProvider>,
     )
 
-    expect(screen.getByText('Creating channel...')).toBeInTheDocument()
+    expect(screen.getByText('正在创建传输通道…')).toBeInTheDocument()
     expect(
       await screen.findByDisplayValue(/\/download\/short-name$/),
     ).toBeInTheDocument()
@@ -35,9 +35,9 @@ describe('Uploader', () => {
     act(() => {
       peer.emit('connection', peer.connection)
     })
-    expect(screen.getByText('0 Downloading, 1 Total')).toBeInTheDocument()
-    expect(screen.getByText('Downloader')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /stop/i }))
+    expect(screen.getByText('正在下载 0 人 · 共 1 个连接')).toBeInTheDocument()
+    expect(screen.getByText('下载方')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /停止上传/ }))
     expect(onStop).toHaveBeenCalledOnce()
     expect(peer.destroyed).toBe(true)
   })
@@ -86,6 +86,6 @@ it.each([{ shortSlug: 'short' }, { longSlug: 'long' }])(
         slugs,
       ),
     )
-    expect(screen.getByText('Creating channel...')).toBeInTheDocument()
+    expect(screen.getByText('正在创建传输通道…')).toBeInTheDocument()
   },
 )

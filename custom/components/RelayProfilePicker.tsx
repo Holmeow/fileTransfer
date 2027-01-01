@@ -42,7 +42,7 @@ export default function RelayProfilePicker({
       if (!value) onChange(defaultProfile)
     })
     return () => { alive = false }
-  }, [])
+  }, [value, onChange])
 
   const builtins = profiles.filter((p) => p.builtin)
   const selectedBuiltin =

@@ -11,7 +11,7 @@ import {
 // The same scenarios run in Chromium, Firefox and WebKit (see the projects in
 // playwright.config.ts).
 
-const WEBRTC_UNAVAILABLE = /WebRTC is disabled or not supported/
+const WEBRTC_UNAVAILABLE = /当前浏览器已禁用或不支持 WebRTC/
 // Peers notice a closed page through the browser and the signalling server,
 // which can take a few seconds.
 const DISCONNECT_TIMEOUT = 30_000
@@ -23,7 +23,7 @@ test.describe('WebRTC unavailable', () => {
     await page.locator('#start-button').click()
 
     await expect(page.getByRole('alert')).toHaveText(WEBRTC_UNAVAILABLE)
-    await expect(page.getByText('Initializing WebRTC peer...')).toHaveCount(0)
+    await expect(page.getByText('正在初始化 WebRTC 直连…')).toHaveCount(0)
     await expect(page.locator('#copyable-input-long-url')).toHaveCount(0)
   })
 
@@ -57,7 +57,7 @@ test('an unreachable signalling server is reported instead of hanging', async ({
   await expect(page.getByRole('alert')).toContainText(
     'Could not connect to the signalling server',
   )
-  await expect(page.getByText('Initializing WebRTC peer...')).toHaveCount(0)
+  await expect(page.getByText('正在初始化 WebRTC 直连…')).toHaveCount(0)
 })
 
 test('an unknown share link shows the missing-slice page', async ({ page }) => {
@@ -67,7 +67,7 @@ test('an unknown share link shows the missing-slice page', async ({ page }) => {
   await expect(
     page.getByText(/this slice of FilePizza got eaten/),
   ).toBeVisible()
-  await page.getByRole('link', { name: /serve up a fresh slice/i }).click()
+  await page.getByRole('link', { name: /返回首页发起新传输/ }).click()
   await expect(page).toHaveURL('/')
 })
 
@@ -102,18 +102,18 @@ test('a wrong password is rejected and the right one unlocks the download', asyn
 
     await downloaderPage.goto(shareUrl)
     await expect(
-      downloaderPage.getByText('This download requires a password.'),
+      downloaderPage.getByText('此次下载需要密码。'),
     ).toBeVisible()
 
     await downloaderPage.locator('input[type="password"]').fill('anchovies')
-    await downloaderPage.getByRole('button', { name: /unlock/i }).click()
+    await downloaderPage.getByRole('button', { name: /解锁/ }).click()
     await expect(downloaderPage.getByRole('alert')).toHaveText(
-      'Invalid password',
+      '密码错误',
     )
     await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
 
     await downloaderPage.locator('input[type="password"]').fill('pepperoni')
-    await downloaderPage.getByRole('button', { name: /unlock/i }).click()
+    await downloaderPage.getByRole('button', { name: /解锁/ }).click()
     await expect(downloaderPage.locator('#download-button')).toBeVisible()
   } finally {
     await cleanup()
@@ -144,7 +144,7 @@ test.describe('disconnects in the middle of a transfer', () => {
     await downloaderPage.locator('#download-button').click()
     await firstChunk
     await expect(
-      uploaderPage.getByText('UPLOADING', { exact: true }),
+      uploaderPage.getByText('上传中', { exact: true }),
     ).toBeVisible()
     return pages
   }
@@ -155,17 +155,17 @@ test.describe('disconnects in the middle of a transfer', () => {
     const { uploaderPage, downloaderPage, cleanup } =
       await startStalledDownload(browser)
     try {
-      await uploaderPage.getByRole('button', { name: /stop upload/i }).click()
+      await uploaderPage.getByRole('button', { name: /停止上传/ }).click()
 
       await expect(downloaderPage.getByRole('alert')).toHaveText(
         UPLOADER_LEFT,
         { timeout: DISCONNECT_TIMEOUT },
       )
-      await expect(downloaderPage.getByText(/You downloaded/i)).toHaveCount(0)
+      await expect(downloaderPage.getByText(/已下载/i)).toHaveCount(0)
       // No dead Download button is left behind.
       await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
       await expect(
-        downloaderPage.getByRole('link', { name: /serve up a fresh slice/i }),
+        downloaderPage.getByRole('link', { name: /返回首页发起新传输/ }),
       ).toBeVisible()
     } finally {
       await cleanup()
@@ -179,18 +179,18 @@ test.describe('disconnects in the middle of a transfer', () => {
       await startStalledDownload(browser)
     try {
       await downloaderPage
-        .getByRole('button', { name: /stop download/i })
+        .getByRole('button', { name: /停止下载/ })
         .click()
 
       await expect(
-        downloaderPage.getByText('You stopped this download.'),
+        downloaderPage.getByText('你已停止此次下载。'),
       ).toBeVisible()
       await expect(downloaderPage.getByRole('alert')).toHaveCount(0)
       await expect(downloaderPage.locator('#download-button')).toHaveCount(0)
       await expect(
-        uploaderPage.getByText('CLOSED', { exact: true }),
+        uploaderPage.getByText('已关闭', { exact: true }),
       ).toBeVisible({ timeout: DISCONNECT_TIMEOUT })
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
+      await expect(uploaderPage.getByText('已完成', { exact: true })).toHaveCount(
         0,
       )
     } finally {
@@ -239,13 +239,13 @@ test.describe('a peer that vanishes without saying goodbye', () => {
       await downloaderPage.goto(shareUrl)
       await expect(downloaderPage.locator('#download-button')).toBeVisible()
       await expect(
-        uploaderPage.getByText('READY', { exact: true }),
+        uploaderPage.getByText('就绪', { exact: true }),
       ).toBeVisible()
 
       await downloaderPage.close()
 
       await expect(
-        uploaderPage.getByText('CLOSED', { exact: true }),
+        uploaderPage.getByText('已关闭', { exact: true }),
       ).toBeVisible({ timeout: ICE_TIMEOUT })
     } finally {
       await cleanup()

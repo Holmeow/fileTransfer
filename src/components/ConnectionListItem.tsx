@@ -2,6 +2,17 @@ import React, { JSX } from 'react'
 import { UploaderConnection, UploaderConnectionStatus } from '../types'
 import ProgressBar from './ProgressBar'
 
+const STATUS_LABELS: Record<UploaderConnectionStatus, string> = {
+  [UploaderConnectionStatus.Pending]: '等待中',
+  [UploaderConnectionStatus.Ready]: '就绪',
+  [UploaderConnectionStatus.Authenticating]: '验证中',
+  [UploaderConnectionStatus.Uploading]: '上传中',
+  [UploaderConnectionStatus.Paused]: '已暂停',
+  [UploaderConnectionStatus.Done]: '已完成',
+  [UploaderConnectionStatus.InvalidPassword]: '密码错误',
+  [UploaderConnectionStatus.Closed]: '已关闭',
+}
+
 export function ConnectionListItem({
   conn,
 }: {
@@ -35,7 +46,7 @@ export function ConnectionListItem({
                 <span className="text-stone-400">v{conn.browserVersion}</span>
               </>
             ) : (
-              'Downloader'
+              '下载方'
             )}
           </span>
           <span
@@ -43,18 +54,18 @@ export function ConnectionListItem({
               conn.status,
             )}`}
           >
-            {conn.status.replace(/_/g, ' ')}
+            {STATUS_LABELS[conn.status] ?? conn.status}
           </span>
         </div>
 
         <div className="text-sm text-stone-500 dark:text-stone-400">
           <div>
-            Completed: {conn.completedFiles} / {conn.totalFiles} files
+            已完成 {conn.completedFiles} / {conn.totalFiles} 个文件
           </div>
           {conn.uploadingFileName &&
             conn.status === UploaderConnectionStatus.Uploading && (
               <div>
-                Current file: {Math.round(conn.currentFileProgress * 100)}%
+                当前文件：{Math.round(conn.currentFileProgress * 100)}%
               </div>
             )}
         </div>

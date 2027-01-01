@@ -36,16 +36,16 @@ it('tracks window drag events and passes dropped files to the uploader', async (
   }
 
   fireEvent.dragEnter(window)
-  expect(getByText('Drop to select 0 files')).toHaveClass('visible')
+  expect(getByText('松开鼠标即可选择 0 个文件')).toHaveClass('visible')
   fireEvent.dragEnter(window, { dataTransfer })
-  expect(getByText('Drop to select 1 file')).toHaveClass('visible')
+  expect(getByText('松开鼠标即可选择 1 个文件')).toHaveClass('visible')
   fireEvent(
     window,
     new MouseEvent('dragleave', { relatedTarget: document.body }),
   )
-  expect(getByText('Drop to select 1 file')).toHaveClass('visible')
+  expect(getByText('松开鼠标即可选择 1 个文件')).toHaveClass('visible')
   fireEvent.dragLeave(window)
-  expect(getByText('Drop to select 1 file')).toHaveClass('invisible')
+  expect(getByText('松开鼠标即可选择 1 个文件')).toHaveClass('invisible')
 
   fireEvent.dragOver(window)
   fireEvent.dragOver(window, { dataTransfer })

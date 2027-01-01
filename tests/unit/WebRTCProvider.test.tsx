@@ -25,7 +25,7 @@ describe('WebRTCProvider', () => {
         <PeerControls />
       </WebRTCProvider>,
     )
-    expect(screen.getByText('Initializing WebRTC peer...')).toBeInTheDocument()
+    expect(screen.getByText('正在初始化 WebRTC 直连…')).toBeInTheDocument()
 
     await act(async () => {})
     peer.id = 'connected-peer'
@@ -100,9 +100,9 @@ describe('WebRTCProvider', () => {
       </WebRTCProvider>,
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      /WebRTC is disabled or not supported/,
+      /当前浏览器已禁用或不支持 WebRTC/,
     )
-    expect(screen.queryByText('Initializing WebRTC peer...')).toBeNull()
+    expect(screen.queryByText('正在初始化 WebRTC 直连…')).toBeNull()
     expect(createPeer).not.toHaveBeenCalled()
   })
 
@@ -142,7 +142,7 @@ describe('WebRTCProvider', () => {
         type: 'browser-incompatible',
       }),
     )
-    await expect(result).rejects.toThrow(/WebRTC is disabled or not supported/)
+    await expect(result).rejects.toThrow(/当前浏览器已禁用或不支持 WebRTC/)
   })
 
   it('describes a peer error that carries no message', async () => {
@@ -155,13 +155,13 @@ describe('WebRTCProvider', () => {
     await act(async () => {})
     peer.emit('error', Object.assign(new Error(''), { type: 'server-error' }))
     await expect(withType).rejects.toThrow(
-      'Could not connect to the signalling server (server-error)',
+      '无法连接信令服务器（server-error）',
     )
 
     const withoutType = service.get()
     await act(async () => {})
     peer.emit('error', new Error(''))
-    await expect(withoutType).rejects.toThrow('(unknown error)')
+    await expect(withoutType).rejects.toThrow('未知错误')
   })
 
   it('uses a peer that is already connected', async () => {
@@ -179,7 +179,7 @@ describe('WebRTCProvider', () => {
 
   it('requires a provider for consumers', () => {
     expect(() => render(<PeerControls />)).toThrow(
-      'must be used within a WebRTCProvider',
+      'useWebRTC 必须在 WebRTCProvider 内使用',
     )
   })
 })

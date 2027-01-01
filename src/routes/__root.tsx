@@ -15,8 +15,8 @@ import NetworkPanel from '../../custom/components/NetworkPanel'
 // <<< fileTransfer:end
 
 // >>> fileTransfer:begin — branding
-const title = 'fileTransfer • Direct peer-to-peer file transfer'
-const description = 'Encrypted, direct browser-to-browser file transfer.'
+const title = 'fileTransfer • 浏览器直连加密文件传输'
+const description = '端到端加密的浏览器直连文件传输，文件绝不经过服务器存储或转发。'
 // <<< fileTransfer:end
 
 export const Route = createRootRoute({
@@ -54,7 +54,7 @@ export function RootDocument({
   children: React.ReactNode
 }): React.ReactElement {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

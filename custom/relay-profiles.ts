@@ -31,7 +31,7 @@ export function sanitizeStunUrls(urls: string[]): string[] {
 }
 
 export function toIceServers(urls: string[]): RTCIceServer[] {
-  return sanitizeStunUrls(urls).map((urls) => ({ urls }))
+  return sanitizeStunUrls(urls).map((u) => ({ urls: u }))
 }
 
 export function loadCustomProfiles(): RelayProfile[] {

@@ -39,7 +39,7 @@ export const Route = createFileRoute('/download/$')({
     return { slug, uploaderPeerID: channel.uploaderPeerID }
   },
   // >>> fileTransfer:begin — branding
-  head: () => ({ meta: [{ title: 'fileTransfer • Download' }] }),
+  head: () => ({ meta: [{ title: 'fileTransfer • 下载文件' }] }),
   // <<< fileTransfer:end
   component: DownloadPage,
 })

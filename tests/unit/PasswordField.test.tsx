@@ -26,6 +26,6 @@ it('shows the required label and invalid styling', () => {
   const { getByText, getByPlaceholderText } = render(
     <PasswordField value="wrong" onChange={() => {}} isRequired isInvalid />,
   )
-  expect(getByText('Password')).toHaveClass('text-red-500')
+  expect(getByText('密码')).toHaveClass('text-red-500')
   expect(getByPlaceholderText(/secret password/)).toHaveClass('border-red-500')
 })

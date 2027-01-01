@@ -133,9 +133,9 @@ test.describe('share links', () => {
     try {
       await selectFile(page, 'copy.txt', 'copy me')
       await startUpload(page)
-      const copy = page.getByRole('button', { name: 'Copy' }).first()
+      const copy = page.getByRole('button', { name: '复制' }).first()
       await copy.click()
-      await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+      await expect(page.getByRole('button', { name: '已复制' })).toBeVisible()
     } finally {
       await context.close()
     }
@@ -161,7 +161,7 @@ test.describe('several downloaders', () => {
         await expectDownloadButton(page, [...logs, ...uploaderLogs])
       }
       await expect(
-        uploaderPage.getByText('READY', { exact: true }),
+        uploaderPage.getByText('就绪', { exact: true }),
       ).toHaveCount(3)
 
       const results = await Promise.all(
@@ -177,13 +177,13 @@ test.describe('several downloaders', () => {
       for (const content of results) expect(content).toBe(CONTENT)
 
       for (const { page } of downloaders) {
-        await expect(page.getByText(/You downloaded/i)).toBeVisible()
+        await expect(page.getByText(/已下载/i)).toBeVisible()
       }
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
+      await expect(uploaderPage.getByText('已完成', { exact: true })).toHaveCount(
         3,
       )
       await expect(
-        uploaderPage.getByText('Completed: 1 / 1 files'),
+        uploaderPage.getByText('已完成 1 / 1 个文件'),
       ).toHaveCount(3)
     } finally {
       await Promise.all(downloaders.map(({ close }) => close()))
@@ -206,7 +206,7 @@ test.describe('several downloaders', () => {
         shareUrl,
         testInfo.outputPath('1.txt'),
       )
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
+      await expect(uploaderPage.getByText('已完成', { exact: true })).toHaveCount(
         1,
       )
       const second = await download(
@@ -217,7 +217,7 @@ test.describe('several downloaders', () => {
 
       expect(first.content).toBe(CONTENT)
       expect(second.content).toBe(CONTENT)
-      await expect(uploaderPage.getByText('DONE', { exact: true })).toHaveCount(
+      await expect(uploaderPage.getByText('已完成', { exact: true })).toHaveCount(
         2,
       )
     } finally {
@@ -255,7 +255,7 @@ test.describe('several downloaders', () => {
       const path = testInfo.outputPath('steady.txt')
       await file.saveAs(path)
       expect(readFileSync(path, 'utf8')).toBe(CONTENT)
-      await expect(stayer.page.getByText(/You downloaded/i)).toBeVisible()
+      await expect(stayer.page.getByText(/已下载/i)).toBeVisible()
     } finally {
       await stayer.close()
       await cleanup()

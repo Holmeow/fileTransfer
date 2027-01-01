@@ -16,7 +16,7 @@ test('the upload page explains how to turn WebRTC back on', async ({
   await page.locator('#start-button').click()
 
   const alert = page.getByRole('alert')
-  await expect(alert).toContainText('WebRTC is disabled or not supported')
+  await expect(alert).toContainText('当前浏览器已禁用或不支持 WebRTC')
   await expect(alert).toContainText('media.peerconnection.enabled')
-  await expect(page.getByText('Initializing WebRTC peer...')).toHaveCount(0)
+  await expect(page.getByText('正在初始化 WebRTC 直连…')).toHaveCount(0)
 })

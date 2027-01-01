@@ -12,15 +12,23 @@ import {
 } from '../utils/download'
 import { getDeviceInfo } from '../utils/device-info'
 import { setRotating } from './useRotatingSpinner'
+// >>> fileTransfer:begin — subpath support
+import { BASE_PATH } from '../../custom/base-path'
+// <<< fileTransfer:end
 export const UPLOADER_LEFT_MESSAGE =
-  'The uploader stopped sharing or lost their connection before the download finished. Ask them to share the link again.'
+  '上传方已停止分享或连接中断，下载未能完成。请让对方重新分享链接。'
+
+const DISPLAY_ERRORS: Record<string, string> = {
+  'Invalid password': '密码错误',
+}
 
 const cleanErrorMessage = (errorMessage: string): string =>
-  errorMessage.startsWith('Could not connect to peer')
-    ? 'Could not connect to the uploader. Did they close their browser?'
-    : errorMessage
+  DISPLAY_ERRORS[errorMessage] ??
+  (errorMessage.startsWith('Could not connect to peer')
+    ? '无法连接上传方，对方是否已关闭浏览器？'
+    : errorMessage)
 
-const getZipFilename = (): string => `filepizza-download-${Date.now()}.zip`
+const getZipFilename = (): string => `fileTransfer-download-${Date.now()}.zip`
 
 // The protocol itself lives in src/protocol/downloader.ts and is shared with
 // the command line client. This hook gives it the browser's destination (a
@@ -101,7 +109,7 @@ export function useDownloader(
         onOpen: () => setIsConnected(true),
         onPasswordRequired: (message) => {
           setIsPasswordRequired(true)
-          if (message) setErrorMessage(message)
+          if (message) setErrorMessage(cleanErrorMessage(message))
         },
         onInfo: (files) => {
           setFilesInfo(files)
@@ -110,9 +118,9 @@ export function useDownloader(
         },
         onChunk: () => setRotating(true),
         onBytes: (count) => setBytesDownloaded((bd) => bd + count),
-        onUploaderError: setErrorMessage,
+        onUploaderError: (message) => setErrorMessage(cleanErrorMessage(message)),
         onReport: () => {
-          location.href = '/reported'
+          location.href = `${BASE_PATH}/reported`
         },
         onClose: handleClose,
         onTransportError: handleError,
@@ -176,7 +184,7 @@ export function useDownloader(
       })
       .catch((error) => {
         console.error('[Downloader] download error:', error)
-        setErrorMessage('The download could not be completed.')
+        setErrorMessage('下载未能完成。')
         dataConnection.close()
       })
 

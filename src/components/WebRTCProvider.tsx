@@ -7,7 +7,7 @@ import React, {
   useMemo,
 } from 'react'
 import Loading from './Loading'
-import Peer, { type PeerOptions } from 'peerjs'
+import type { PeerOptions } from 'peerjs'
 import type { DownloadTransport, UploaderTransport } from '../types'
 import { ErrorMessage } from './ErrorMessage'
 
@@ -46,13 +46,13 @@ const WebRTCContext = React.createContext<WebRTCPeerValue | null>(null)
 export const useWebRTCPeer = (): WebRTCPeerValue => {
   const value = useContext(WebRTCContext)
   if (value === null) {
-    throw new Error('useWebRTC must be used within a WebRTCProvider')
+    throw new Error('useWebRTC 必须在 WebRTCProvider 内使用')
   }
   return value
 }
 
 export const WEBRTC_UNSUPPORTED_MESSAGE =
-  'WebRTC is disabled or not supported in this browser. Enable WebRTC (in Firefox, set media.peerconnection.enabled to true) and reload the page.'
+  '当前浏览器已禁用或不支持 WebRTC。请启用 WebRTC（Firefox 需将 media.peerconnection.enabled 设为 true）后刷新页面。'
 
 // PeerJS reports a missing WebRTC implementation as a 'browser-incompatible'
 // error. Errors it wraps (e.g. an unreachable signalling server) arrive with an
@@ -60,12 +60,12 @@ export const WEBRTC_UNSUPPORTED_MESSAGE =
 function describePeerError(error: Error & { type?: string }): string {
   if (error.type === 'browser-incompatible') return WEBRTC_UNSUPPORTED_MESSAGE
   if (error.message) return error.message
-  return `Could not connect to the signalling server (${error.type ?? 'unknown error'}). Check your network connection and reload the page.`
+  return `无法连接信令服务器（${error.type ?? '未知错误'}）。请检查网络连接后刷新页面。`
 }
 
 export function createPeerService(
   request: typeof fetch,
-  createPeer: (options: PeerOptions) => WebRTCPeer,
+  createPeer: (options: PeerOptions) => WebRTCPeer | Promise<WebRTCPeer>,
   isSupported: () => boolean = () => true,
 ) {
   let peer: WebRTCPeer | null = null
@@ -86,7 +86,7 @@ export function createPeerService(
         console.log('[WebRTCProvider] ICE servers:', effectiveIceServers)
         console.log('[WebRTCProvider] host:', host)
         console.log('[WebRTCProvider] path:', path)
-        peer = createPeer({
+        peer = await createPeer({
           debug: 3,
           host,
           // An explicit undefined would override PeerJS's default port.
@@ -127,11 +127,16 @@ export function createPeerService(
   }
 }
 
+// >>> fileTransfer:begin — lazy-load PeerJS to keep the initial bundle smaller
 const browserPeerService = createPeerService(
   (input, init) => fetch(input, init),
-  (options) => new Peer(options),
+  async (options) => {
+    const { default: Peer } = await import('peerjs')
+    return new Peer(options)
+  },
   () => typeof RTCPeerConnection === 'function',
 )
+// <<< fileTransfer:end
 
 export const WebRTCPeerServiceContext = React.createContext(browserPeerService)
 
@@ -180,7 +185,7 @@ export default function WebRTCPeerProvider({
   }
 
   if (!peerValue) {
-    return <Loading text="Initializing WebRTC peer..." />
+    return <Loading text="正在初始化 WebRTC 直连…" />
   }
 
   return (

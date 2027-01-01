@@ -35,23 +35,23 @@ async function renderDownloader() {
 describe('Downloader', () => {
   it('renders the states from connection through download completion', async () => {
     const { receive, open } = await renderDownloader()
-    expect(screen.getByText(/Connecting to uploader/)).toBeInTheDocument()
+    expect(screen.getByText(/正在连接上传方/)).toBeInTheDocument()
     open()
     expect(
-      screen.getByText('Uh oh... Something went wrong.'),
+      screen.getByText('出现异常，请刷新页面重试。'),
     ).toBeInTheDocument()
     receive({
       type: MessageType.PasswordRequired,
       errorMessage: 'Incorrect password',
     })
-    expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '解锁' })).toBeInTheDocument()
     receive({
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 1 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    fireEvent.click(screen.getByRole('button', { name: '开始下载' }))
     expect(
-      screen.getByRole('button', { name: 'Stop Download' }),
+      screen.getByRole('button', { name: '停止下载' }),
     ).toBeInTheDocument()
     receive({
       type: MessageType.Chunk,
@@ -61,7 +61,7 @@ describe('Downloader', () => {
       final: true,
     })
     expect(
-      await screen.findByText('You downloaded 1 file.'),
+      await screen.findByText('已下载 1 个文件。'),
     ).toBeInTheDocument()
   })
 
@@ -69,7 +69,7 @@ describe('Downloader', () => {
     const { receive } = await renderDownloader()
     receive({ type: MessageType.Error, error: 'Transfer unavailable' })
     expect(screen.getByText('Transfer unavailable')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /serve up/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /返回首页发起新传输/ })).toHaveAttribute(
       'href',
       '/',
     )
@@ -82,9 +82,9 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    fireEvent.click(screen.getByRole('button', { name: '开始下载' }))
     expect(
-      screen.getByRole('button', { name: 'Stop Download' }),
+      screen.getByRole('button', { name: '停止下载' }),
     ).toBeInTheDocument()
 
     act(() => peer.connection.close())
@@ -92,8 +92,8 @@ describe('Downloader', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       /uploader stopped sharing or lost their connection/,
     )
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
-    expect(screen.getByRole('link', { name: /serve up/i })).toHaveAttribute(
+    expect(screen.queryByRole('button', { name: '开始下载' })).toBeNull()
+    expect(screen.getByRole('link', { name: /返回首页发起新传输/ })).toHaveAttribute(
       'href',
       '/',
     )
@@ -106,11 +106,11 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '开始下载' })).toBeInTheDocument()
 
     act(() => peer.connection.close())
 
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '开始下载' })).toBeNull()
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 
@@ -121,11 +121,11 @@ describe('Downloader', () => {
       type: MessageType.Info,
       files: [{ fileName: 'test.txt', type: 'text/plain', size: 2 }],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Stop Download' }))
+    fireEvent.click(screen.getByRole('button', { name: '开始下载' }))
+    fireEvent.click(screen.getByRole('button', { name: '停止下载' }))
 
-    expect(screen.getByText('You stopped this download.')).toBeInTheDocument()
+    expect(screen.getByText('你已停止此次下载。')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '开始下载' })).toBeNull()
   })
 })

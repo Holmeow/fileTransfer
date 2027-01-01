@@ -23,7 +23,7 @@ describe('router and root document', () => {
       links: unknown[]
     }
     expect(head.meta).toContainEqual({
-      title: 'FilePizza • Your files, delivered.',
+      title: 'fileTransfer • 浏览器直连加密文件传输',
     })
     expect(head.links).toContainEqual({ rel: 'icon', href: '/favicon.ico' })
   })
@@ -36,9 +36,9 @@ describe('router and root document', () => {
         </RootDocument>
       </TestRouter>,
     )
-    expect(markup).toContain('<html lang="en"')
+    expect(markup).toContain('<html lang="zh-CN"')
     expect(markup).toContain('<main><p>Test page</p></main>')
-    expect(markup).toContain('Toggle mode')
+    expect(markup).toContain('切换深浅色模式')
   })
 
   it('renders the root route component around its outlet', async () => {
