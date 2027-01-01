@@ -104,7 +104,9 @@ function UploadingState({
         You are uploading {pluralize(uploadedFiles.length, 'file', 'files')}.
       </TitleText>
       <SubtitleText>
-        Leave this tab open. FilePizza does not store files.
+        {/* fileTransfer:begin — branding */}
+        Leave this tab open. fileTransfer does not store files.
+        {/* fileTransfer:end */}
       </SubtitleText>
       <UploadFileList files={fileListData} />
       <WebRTCPeerProvider>

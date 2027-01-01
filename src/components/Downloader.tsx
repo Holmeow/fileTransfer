@@ -12,6 +12,11 @@ import SubtitleText from './SubtitleText'
 import ReturnHome from './ReturnHome'
 import { pluralize } from '../utils/pluralize'
 import { ErrorMessage } from './ErrorMessage'
+// >>> fileTransfer:begin — transfer stats
+import TransferStats from '../../custom/components/TransferStats'
+import { useTransferMeter } from '../../custom/use-transfer-meter'
+import type { TransferSnapshot } from '../../custom/transfer-stats'
+// <<< fileTransfer:end
 
 interface FileInfo {
   fileName: string
@@ -114,11 +119,17 @@ export function DownloadInProgress({
   bytesDownloaded,
   totalSize,
   onStop,
+  // >>> fileTransfer:begin — transfer stats
+  meter,
+  // <<< fileTransfer:end
 }: {
   filesInfo: FileInfo[]
   bytesDownloaded: number
   totalSize: number
   onStop: () => void
+  // >>> fileTransfer:begin — transfer stats
+  meter?: TransferSnapshot
+  // <<< fileTransfer:end
 }): JSX.Element {
   return (
     <>
@@ -130,6 +141,9 @@ export function DownloadInProgress({
         <div className="w-full">
           <ProgressBar value={bytesDownloaded} max={totalSize} />
         </div>
+        {/* fileTransfer:begin — transfer stats */}
+        {meter && <TransferStats label="下载速度 / 总流量" meter={meter} />}
+        {/* fileTransfer:end */}
         <div className="flex justify-center w-full">
           <StopButton onClick={onStop} isDownloading />
         </div>
@@ -222,6 +236,9 @@ export default function Downloader({
     totalSize,
     bytesDownloaded,
   } = useDownloader(uploaderPeerID, downloadOptions)
+  // >>> fileTransfer:begin — transfer stats
+  const meter = useTransferMeter(bytesDownloaded, isDownloading)
+  // <<< fileTransfer:end
 
   if (isDone && filesInfo) {
     return (
@@ -265,6 +282,9 @@ export default function Downloader({
         bytesDownloaded={bytesDownloaded}
         totalSize={totalSize}
         onStop={stopDownload}
+        // >>> fileTransfer:begin — transfer stats
+        meter={meter}
+        // <<< fileTransfer:end
       />
     )
   }

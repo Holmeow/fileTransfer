@@ -38,7 +38,9 @@ export const Route = createFileRoute('/download/$')({
     if (!channel) throw notFound()
     return { slug, uploaderPeerID: channel.uploaderPeerID }
   },
-  head: () => ({ meta: [{ title: 'FilePizza • Your files, delivered.' }] }),
+  // >>> fileTransfer:begin — branding
+  head: () => ({ meta: [{ title: 'fileTransfer • Download' }] }),
+  // <<< fileTransfer:end
   component: DownloadPage,
 })
 

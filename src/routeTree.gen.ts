@@ -14,6 +14,7 @@ import { Route as ReportedRouteImport } from './routes/reported'
 import { Route as ApiCreateRouteImport } from './routes/api.create'
 import { Route as ApiDestroyRouteImport } from './routes/api.destroy'
 import { Route as ApiIceRouteImport } from './routes/api.ice'
+import { Route as ApiRelaysRouteImport } from './routes/api.relays'
 import { Route as ApiRenewRouteImport } from './routes/api.renew'
 import { Route as DownloadSplatRouteImport } from './routes/download.$'
 import { Route as ApiChannelSplatRouteImport } from './routes/api.channel.$'
@@ -43,6 +44,11 @@ const ApiIceRoute = ApiIceRouteImport.update({
   path: '/api/ice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRelaysRoute = ApiRelaysRouteImport.update({
+  id: '/api/relays',
+  path: '/api/relays',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiRenewRoute = ApiRenewRouteImport.update({
   id: '/api/renew',
   path: '/api/renew',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/api/create': typeof ApiCreateRoute
   '/api/destroy': typeof ApiDestroyRoute
   '/api/ice': typeof ApiIceRoute
+  '/api/relays': typeof ApiRelaysRoute
   '/api/renew': typeof ApiRenewRoute
   '/download/$': typeof DownloadSplatRoute
   '/api/channel/$': typeof ApiChannelSplatRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/api/create': typeof ApiCreateRoute
   '/api/destroy': typeof ApiDestroyRoute
   '/api/ice': typeof ApiIceRoute
+  '/api/relays': typeof ApiRelaysRoute
   '/api/renew': typeof ApiRenewRoute
   '/download/$': typeof DownloadSplatRoute
   '/api/channel/$': typeof ApiChannelSplatRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/api/create': typeof ApiCreateRoute
   '/api/destroy': typeof ApiDestroyRoute
   '/api/ice': typeof ApiIceRoute
+  '/api/relays': typeof ApiRelaysRoute
   '/api/renew': typeof ApiRenewRoute
   '/download/$': typeof DownloadSplatRoute
   '/api/channel/$': typeof ApiChannelSplatRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/api/create'
     | '/api/destroy'
     | '/api/ice'
+    | '/api/relays'
     | '/api/renew'
     | '/download/$'
     | '/api/channel/$'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/api/create'
     | '/api/destroy'
     | '/api/ice'
+    | '/api/relays'
     | '/api/renew'
     | '/download/$'
     | '/api/channel/$'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/api/create'
     | '/api/destroy'
     | '/api/ice'
+    | '/api/relays'
     | '/api/renew'
     | '/download/$'
     | '/api/channel/$'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   ApiCreateRoute: typeof ApiCreateRoute
   ApiDestroyRoute: typeof ApiDestroyRoute
   ApiIceRoute: typeof ApiIceRoute
+  ApiRelaysRoute: typeof ApiRelaysRoute
   ApiRenewRoute: typeof ApiRenewRoute
   DownloadSplatRoute: typeof DownloadSplatRoute
   ApiChannelSplatRoute: typeof ApiChannelSplatRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/relays': {
+      id: '/api/relays'
+      path: '/api/relays'
+      fullPath: '/api/relays'
+      preLoaderRoute: typeof ApiRelaysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/renew': {
       id: '/api/renew'
       path: '/api/renew'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCreateRoute: ApiCreateRoute,
   ApiDestroyRoute: ApiDestroyRoute,
   ApiIceRoute: ApiIceRoute,
+  ApiRelaysRoute: ApiRelaysRoute,
   ApiRenewRoute: ApiRenewRoute,
   DownloadSplatRoute: DownloadSplatRoute,
   ApiChannelSplatRoute: ApiChannelSplatRoute,

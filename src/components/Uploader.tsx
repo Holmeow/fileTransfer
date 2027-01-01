@@ -10,6 +10,10 @@ import { CopyableInput } from './CopyableInput'
 import { ConnectionListItem } from './ConnectionListItem'
 import { ErrorMessage } from './ErrorMessage'
 import { setRotating } from '../hooks/useRotatingSpinner'
+// >>> fileTransfer:begin — transfer stats
+import TransferStats from '../../custom/components/TransferStats'
+import { useTransferMeter } from '../../custom/use-transfer-meter'
+// <<< fileTransfer:end
 
 const QR_CODE_SIZE = 128
 
@@ -40,6 +44,13 @@ export default function Uploader({
   const activeDownloaders = connections.filter(
     (conn) => conn.status === UploaderConnectionStatus.Uploading,
   ).length
+  // >>> fileTransfer:begin — transfer stats
+  const uploadBytes = connections.reduce(
+    (sum, conn) => sum + (conn.acknowledgedBytes ?? 0),
+    0,
+  )
+  const meter = useTransferMeter(uploadBytes, activeDownloaders > 0)
+  // <<< fileTransfer:end
 
   useEffect(() => {
     setRotating(activeDownloaders > 0)
@@ -75,6 +86,11 @@ export default function Uploader({
           <ConnectionListItem key={i} conn={conn} />
         ))}
       </div>
+      {/* fileTransfer:begin — transfer stats */}
+      <div className="mt-4 w-full">
+        <TransferStats label="上传速度 / 总流量" meter={meter} accent="#0d9488" />
+      </div>
+      {/* fileTransfer:end */}
     </>
   )
 }
