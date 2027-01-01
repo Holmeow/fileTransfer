@@ -44,7 +44,7 @@ describe('pages', () => {
     )
 
     rerender(<ReportedPage />)
-    expect(screen.getByText(/delivery has been halted/)).toBeInTheDocument()
+    expect(screen.getByText(/该传输已被终止/)).toBeInTheDocument()
   })
 
   it('loads a valid download and rejects an unknown slug', async () => {
@@ -103,7 +103,7 @@ describe('pages', () => {
     expect(screen.getByText(/即将上传 2 个文件/)).toBeInTheDocument()
     expect(screen.getByText('second.txt')).toBeInTheDocument()
 
-    await user.type(screen.getByPlaceholderText(/secret password/), 'hello')
+    await user.type(screen.getByPlaceholderText(/请输入访问密码/), 'hello')
     await user.click(screen.getAllByRole('button', { name: '✕' })[1])
     expect(screen.queryByText('second.txt')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '取消' }))

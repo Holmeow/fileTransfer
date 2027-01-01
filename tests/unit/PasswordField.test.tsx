@@ -12,7 +12,7 @@ describe('PasswordField', () => {
     )
     fireEvent.change(
       getByPlaceholderText(
-        'Enter a secret password for this slice of FilePizza...',
+        '请输入访问密码（可选）...',
       ),
       {
         target: { value: 'a' },
@@ -27,5 +27,5 @@ it('shows the required label and invalid styling', () => {
     <PasswordField value="wrong" onChange={() => {}} isRequired isInvalid />,
   )
   expect(getByText('密码')).toHaveClass('text-red-500')
-  expect(getByPlaceholderText(/secret password/)).toHaveClass('border-red-500')
+  expect(getByPlaceholderText(/请输入访问密码/)).toHaveClass('border-red-500')
 })
