@@ -30,26 +30,43 @@ conflict is confined to the small marked blocks.
 ## Files touched in upstream
 
 - `package.json` — `name: filetransfer`
-- `src/routes/__root.tsx` — title/meta/favicon, network panel hook
-- `src/routes/index.tsx` — subtitle branding
+- `src/routes/__root.tsx` — title/meta/favicon, split network diagnostics hook
+- `src/routes/index.tsx` — subtitle branding + relay/STUN profile picker in confirm state
+- `src/router.tsx` — optional build-time basepath
+- `src/hooks/useUploaderChannel.ts` — share links honor basepath
+- `src/components/WebRTCProvider.tsx` — optional ICE server override from selected profile
 - `src/routes/download.$.tsx` — page title branding
 - `src/components/Wordmark.tsx` — replaced logo
 - `src/components/Footer.tsx` — replaced donation footer, kept upstream attribution
 - `src/components/Downloader.tsx` — stats hook + render
 - `src/components/Uploader.tsx` — stats hook + render
 - `src/routes/api.ice.ts` — STUN-only guarded ICE config
+- `vite.config.ts` — optional `router.basepath` from `VITE_BASEPATH`
 - `public/favicon.ico`, `public/images/*` — replaced branding assets
 
 ## New files
 
+- `custom/base-path.ts` — build-time basepath (`VITE_BASEPATH`, default `/`)
 - `custom/constants.ts` — public STUN list, network check endpoints, 5-minute window
 - `custom/transfer-stats.ts` — speed / total / peak / 5-minute bucket meter
 - `custom/use-transfer-meter.ts` — React hook for cumulative byte counters
 - `custom/components/TransferStats.tsx` — speed, total traffic, 5-minute SVG flow chart
-- `custom/relay-probe.ts` — read-only STUN/TURN/WebSocket/IPv4/IPv6 probes
-- `custom/components/NetworkPanel.tsx` — UI for current network and server status
+- `custom/relay-probe.ts` — read-only STUN/TURN/WebSocket/IPv4/IPv6 probes (parallel)
+- `custom/components/NetworkPanel.tsx` — two separate buttons: current network & relay network
+- `custom/relay-profiles.ts` — selectable relay/STUN profiles with `stun:`-only guard
+- `custom/components/RelayProfilePicker.tsx` — list UI after files are selected
+- `custom/peerjs-server.mjs` — loopback-only PeerJS signaling wrapper
 - `custom/server/ice.ts` — STUN-only ICE config & env parsing
 - `src/routes/api.relays.ts` — endpoint returning probe targets from server env
+
+## Subpath deployment (`/fileTransfer`)
+
+Build with `VITE_BASEPATH=/fileTransfer pnpm build` so both TanStack Start's
+server routes and client router mount under the subpath. Caddy proxies
+`/fileTransfer*` unchanged to the app, rewrites legacy `/api/*` and `/download/*`
+to `/fileTransfer{uri}`, serves `/assets/*`, `/images/*`, `/favicon.ico`,
+`/stream.html`, `/sw.js`, `/ping` from the app root, and strips `/fileTransfer`
+only for PeerJS `/fileTransfer/peerjs*`.
 
 ## Security invariant
 

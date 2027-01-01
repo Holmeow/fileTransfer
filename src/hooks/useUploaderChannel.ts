@@ -1,8 +1,13 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
+// >>> fileTransfer:begin — subpath support
+import { BASE_PATH } from '../../custom/base-path'
+// <<< fileTransfer:end
 
 function generateURL(slug: string): string {
-  return `${window.location.origin}/download/${slug}`
+  // >>> fileTransfer:begin — subpath support
+  return `${window.location.origin}${BASE_PATH}/download/${slug}`
+  // <<< fileTransfer:end
 }
 
 export function useUploaderChannel(

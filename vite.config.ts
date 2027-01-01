@@ -29,7 +29,14 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     tailwindcss(),
-    tanstackStart({ srcDirectory: 'src' }),
+    // >>> fileTransfer:begin — subpath support (build with VITE_BASEPATH)
+    tanstackStart({
+      srcDirectory: 'src',
+      ...(process.env.VITE_BASEPATH
+        ? { router: { basepath: process.env.VITE_BASEPATH } }
+        : {}),
+    }),
+    // <<< fileTransfer:end
     nitro({
       routeRules: {
         '/**': {

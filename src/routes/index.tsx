@@ -17,6 +17,10 @@ import SubtitleText from '../components/SubtitleText'
 import { pluralize } from '../utils/pluralize'
 import TermsAcceptance from '../components/TermsAcceptance'
 import AddFilesButton from '../components/AddFilesButton'
+// >>> fileTransfer:begin — user-selected relay/STUN profiles
+import RelayProfilePicker from '../../custom/components/RelayProfilePicker'
+import { RelayProfile, toIceServers } from '../../custom/relay-profiles'
+// <<< fileTransfer:end
 
 function PageWrapper({ children }: { children: React.ReactNode }): JSX.Element {
   return (
@@ -61,6 +65,10 @@ function ConfirmUploadState({
   onStart,
   onRemoveFile,
   onAddFiles,
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  profile,
+  onChangeProfile,
+  // <<< fileTransfer:end
 }: {
   uploadedFiles: UploadedFile[]
   password: string
@@ -69,6 +77,10 @@ function ConfirmUploadState({
   onStart: () => void
   onRemoveFile: (index: number) => void
   onAddFiles: (files: UploadedFile[]) => void
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  profile: RelayProfile | null
+  onChangeProfile: (profile: RelayProfile) => void
+  // <<< fileTransfer:end
 }): JSX.Element {
   const fileListData = useUploaderFileListData(uploadedFiles)
   return (
@@ -80,6 +92,9 @@ function ConfirmUploadState({
       </TitleText>
       <UploadFileList files={fileListData} onRemove={onRemoveFile} />
       <PasswordField value={password} onChange={onChangePassword} />
+      {/* fileTransfer:begin — user-selected relay/STUN profiles */}
+      <RelayProfilePicker value={profile} onChange={onChangeProfile} />
+      {/* fileTransfer:end */}
       <div className="flex space-x-4">
         <CancelButton onClick={onCancel} />
         <StartButton onClick={onStart} />
@@ -92,10 +107,16 @@ function UploadingState({
   uploadedFiles,
   password,
   onStop,
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  iceServers,
+  // <<< fileTransfer:end
 }: {
   uploadedFiles: UploadedFile[]
   password: string
   onStop: () => void
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  iceServers: RTCIceServer[]
+  // <<< fileTransfer:end
 }): JSX.Element {
   const fileListData = useUploaderFileListData(uploadedFiles)
   return (
@@ -109,7 +130,9 @@ function UploadingState({
         {/* fileTransfer:end */}
       </SubtitleText>
       <UploadFileList files={fileListData} />
-      <WebRTCPeerProvider>
+      {/* fileTransfer:begin — user-selected relay/STUN profiles */}
+      <WebRTCPeerProvider iceServers={iceServers}>
+      {/* fileTransfer:end */}
         <Uploader files={uploadedFiles} password={password} onStop={onStop} />
       </WebRTCPeerProvider>
     </PageWrapper>
@@ -122,6 +145,10 @@ export function UploadPage(): JSX.Element {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
   const [password, setPassword] = useState('')
   const [uploading, setUploading] = useState(false)
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  const [profile, setProfile] = useState<RelayProfile | null>(null)
+  const iceServers = useMemo(() => toIceServers(profile?.stunUrls || []), [profile])
+  // <<< fileTransfer:end
 
   const handleDrop = useCallback((files: UploadedFile[]): void => {
     setUploadedFiles(files)
@@ -166,6 +193,10 @@ export function UploadPage(): JSX.Element {
         onStart={handleStart}
         onRemoveFile={handleRemoveFile}
         onAddFiles={handleAddFiles}
+        // >>> fileTransfer:begin — user-selected relay/STUN profiles
+        profile={profile}
+        onChangeProfile={setProfile}
+        // <<< fileTransfer:end
       />
     )
   }
@@ -175,6 +206,9 @@ export function UploadPage(): JSX.Element {
       uploadedFiles={uploadedFiles}
       password={password}
       onStop={handleStop}
+      // >>> fileTransfer:begin — user-selected relay/STUN profiles
+      iceServers={iceServers}
+      // <<< fileTransfer:end
     />
   )
 }

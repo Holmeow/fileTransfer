@@ -172,34 +172,29 @@ export async function detectNetwork(stunUrls: string[]): Promise<ProbeResult[]> 
   } catch {
     out.push({ ok: false, label: '公网连通性', detail: '探测失败', ms: 0, kind: 'network' })
   }
-  for (const url of stunUrls.slice(0, 3)) {
-    const r = await probeIceServer(url, { urls: url }, 'all', 'srflx', 5000)
-    out.push({ ...r, label: `STUN 映射 · ${url.replace(/^stun:/, '')}` })
-  }
+  const mappings = await Promise.all(
+    stunUrls.slice(0, 3).map(async (url) => {
+      const r = await probeIceServer(url, { urls: url }, 'all', 'srflx', 5000)
+      return { ...r, label: `STUN 映射 · ${url.replace(/^stun:/, '')}` }
+    }),
+  )
+  out.push(...mappings)
   return out
 }
 
 export async function probeRelays(relays: RelayConfig[]): Promise<ProbeResult[]> {
-  const results: ProbeResult[] = []
-  for (const r of relays) {
-    if (r.kind === 'turn') {
-      results.push(await probeIceServer(
-        r.name,
-        { urls: r.url, username: r.username || '', credential: r.credential || '' },
-        'relay',
-        'relay',
-        6000,
-      ))
-    } else {
-      results.push(await probeIceServer(
-        r.name,
-        { urls: r.url },
-        'all',
-        'srflx',
-        6000,
-      ))
-    }
-  }
-  return results
+  return Promise.all(
+    relays.map((r) =>
+      r.kind === 'turn'
+        ? probeIceServer(
+            r.name,
+            { urls: r.url, username: r.username || '', credential: r.credential || '' },
+            'relay',
+            'relay',
+            6000,
+          )
+        : probeIceServer(r.name, { urls: r.url }, 'all', 'srflx', 6000),
+    ),
+  )
 }
 // <<< fileTransfer:end

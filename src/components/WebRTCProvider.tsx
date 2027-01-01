@@ -72,12 +72,18 @@ export function createPeerService(
 
   return {
     current: () => peer,
-    async get(): Promise<WebRTCPeer> {
+    async get(iceServersOverride?: RTCIceServer[]): Promise<WebRTCPeer> {
       if (!peer) {
         if (!isSupported()) throw new Error(WEBRTC_UNSUPPORTED_MESSAGE)
         const response = await request('/api/ice', { method: 'POST' })
         const { host, port, path, iceServers } = await response.json()
-        console.log('[WebRTCProvider] ICE servers:', iceServers)
+        // >>> fileTransfer:begin — user-selected relay/STUN profiles
+        const effectiveIceServers =
+          iceServersOverride && iceServersOverride.length
+            ? iceServersOverride
+            : iceServers
+        // <<< fileTransfer:end
+        console.log('[WebRTCProvider] ICE servers:', effectiveIceServers)
         console.log('[WebRTCProvider] host:', host)
         console.log('[WebRTCProvider] path:', path)
         peer = createPeer({
@@ -86,7 +92,7 @@ export function createPeerService(
           // An explicit undefined would override PeerJS's default port.
           ...(port ? { port } : {}),
           path,
-          config: { iceServers },
+          config: { iceServers: effectiveIceServers },
         })
       }
 
@@ -132,9 +138,15 @@ export const WebRTCPeerServiceContext = React.createContext(browserPeerService)
 export default function WebRTCPeerProvider({
   children,
   service: serviceOverride,
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  iceServers,
+  // <<< fileTransfer:end
 }: {
   children?: React.ReactNode
   service?: ReturnType<typeof createPeerService>
+  // >>> fileTransfer:begin — user-selected relay/STUN profiles
+  iceServers?: RTCIceServer[]
+  // <<< fileTransfer:end
 }): JSX.Element {
   const defaultService = useContext(WebRTCPeerServiceContext)
   const service = serviceOverride ?? defaultService
@@ -152,8 +164,10 @@ export default function WebRTCPeerProvider({
   }, [service])
 
   useEffect(() => {
-    service.get().then(setPeerValue).catch(setError)
-  }, [service])
+    // >>> fileTransfer:begin — user-selected relay/STUN profiles
+    service.get(iceServers).then(setPeerValue).catch(setError)
+    // <<< fileTransfer:end
+  }, [service, iceServers])
 
   const value = useMemo(() => ({ peer: peerValue!, stop }), [peerValue, stop])
 
