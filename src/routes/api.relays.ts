@@ -3,7 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { limitRequest } from '../rate-limit'
 import { probeTurnServersFromEnv, relayProbesFromEnv } from '../../custom/server/ice'
 
-export async function GET(): Promise<Response> {
+export async function GET(_ctx: { request: Request }): Promise<Response> {
+  void _ctx
   const limited = await limitRequest('ice')
   if (limited) return limited
 

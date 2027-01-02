@@ -11,10 +11,20 @@ import TitleText from './TitleText'
 import SubtitleText from './SubtitleText'
 import ReturnHome from './ReturnHome'
 import { ErrorMessage } from './ErrorMessage'
-// >>> fileTransfer:begin — transfer stats
+// >>> fileTransfer:begin — transfer stats & timing
 import TransferStats from '../../custom/components/TransferStats'
 import { useTransferMeter } from '../../custom/use-transfer-meter'
 import type { TransferSnapshot } from '../../custom/transfer-stats'
+import {
+  TaskTimingSummary,
+} from '../../custom/components/TransferTiming'
+import {
+  useNow,
+  fileTimingView,
+  estimateRemainingSeconds,
+  formatDuration,
+  type FileTiming,
+} from '../../custom/transfer-timing'
 // <<< fileTransfer:end
 
 interface FileInfo {
@@ -112,25 +122,87 @@ export function DownloadInProgress({
   bytesDownloaded,
   totalSize,
   onStop,
-  // >>> fileTransfer:begin — transfer stats
+  // >>> fileTransfer:begin — transfer stats & timing
   meter,
+  fileTimings,
+  taskStart,
+  taskEnd,
   // <<< fileTransfer:end
 }: {
   filesInfo: FileInfo[]
   bytesDownloaded: number
   totalSize: number
   onStop: () => void
-  // >>> fileTransfer:begin — transfer stats
+  // >>> fileTransfer:begin — transfer stats & timing
   meter?: TransferSnapshot
+  fileTimings?: FileTiming[]
+  taskStart?: number | null
+  taskEnd?: number | null
   // <<< fileTransfer:end
 }): JSX.Element {
+  // >>> fileTransfer:begin — transfer stats & timing: per-file and overall
+  // HH:MM:SS estimates, recomputed once per second while downloading.
+  const now = useNow(true)
+  const speed = meter?.speed ?? 0
+  const fileViews = filesInfo.map((f, i) =>
+    fileTimingView(fileTimings?.[i], f.size, speed, now),
+  )
+  const startedAt =
+    taskStart ??
+    fileTimings?.map((t) => t.startedAt).find((ts): ts is number => ts != null)
+  const elapsed =
+    startedAt != null
+      ? Math.max(0, ((taskEnd ?? now) - startedAt) / 1000)
+      : null
+  const remaining = estimateRemainingSeconds(
+    Math.max(0, totalSize - bytesDownloaded),
+    speed,
+  )
+  const projected =
+    elapsed != null && remaining != null ? elapsed + remaining : null
+  // 预计总耗时: capture the first projection (after 3s so the speed has a
+  // moment to stabilise) and keep it as the task's initial estimate.
+  const [initialTotalSec, setInitialTotalSec] = useState<number | null>(null)
+  useEffect(() => {
+    if (initialTotalSec == null && projected != null && elapsed != null && elapsed >= 3) {
+      setInitialTotalSec(projected)
+    }
+  }, [initialTotalSec, projected, elapsed])
+  const initialTotal =
+    initialTotalSec != null ? formatDuration(initialTotalSec) : '--:--:--'
+  const elapsedStr = elapsed != null ? formatDuration(elapsed) : '--:--:--'
+  const remainingStr =
+    remaining != null ? formatDuration(remaining) : '--:--:--'
+  const projectedStr =
+    projected != null ? formatDuration(projected) : '--:--:--'
+  const fileTimingRows = fileViews.map((v) =>
+    v == null
+      ? null
+      : {
+          elapsed: formatDuration(v.elapsed ?? NaN),
+          total: v.total == null ? '--:--:--' : formatDuration(v.total),
+          remaining:
+            v.remaining == null ? '--:--:--' : formatDuration(v.remaining),
+        },
+  )
+  // <<< fileTransfer:end
   return (
     <>
       <TitleText>
         正在下载 {filesInfo.length} 个文件。
       </TitleText>
       <div className="flex flex-col space-y-5 w-full">
-        <UploadFileList files={filesInfo} />
+        {/* >>> fileTransfer:begin — overall task timing, kept visually separate
+            from the per-file lines below */}
+        <TaskTimingSummary
+          initialTotal={initialTotal}
+          elapsed={elapsedStr}
+          remaining={remainingStr}
+          projectedTotal={projectedStr}
+          done={taskEnd != null}
+        />
+        {/* <<< fileTransfer:end */}
+        <UploadFileList files={filesInfo} timings={fileTimingRows} />
         <div className="w-full">
           <ProgressBar value={bytesDownloaded} max={totalSize} />
         </div>
@@ -227,6 +299,11 @@ export default function Downloader({
     stopDownload,
     totalSize,
     bytesDownloaded,
+    // >>> fileTransfer:begin — per-file progress & timing
+    fileTimings,
+    taskStart,
+    taskEnd,
+    // <<< fileTransfer:end
   } = useDownloader(uploaderPeerID, downloadOptions)
   // >>> fileTransfer:begin — transfer stats
   const meter = useTransferMeter(bytesDownloaded, isDownloading)
@@ -274,8 +351,11 @@ export default function Downloader({
         bytesDownloaded={bytesDownloaded}
         totalSize={totalSize}
         onStop={stopDownload}
-        // >>> fileTransfer:begin — transfer stats
+        // >>> fileTransfer:begin — transfer stats & timing
         meter={meter}
+        fileTimings={fileTimings}
+        taskStart={taskStart}
+        taskEnd={taskEnd}
         // <<< fileTransfer:end
       />
     )

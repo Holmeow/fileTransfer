@@ -46,6 +46,13 @@ conflict is confined to the small marked blocks.
 - `src/components/Wordmark.tsx` — new brand wordmark using shared artwork
 - `src/components/WebRTCProvider.tsx` — lazy-loads PeerJS to shrink the initial bundle
 - `src/hooks/useDownloader.ts`, `src/hooks/useUploaderConnections.ts`, `src/components/ReportTermsViolationButton.tsx` — basepath-aware `/reported` redirect
+- `src/hooks/useDownloader.ts` — wraps download sinks in a `fileTransfer` marker
+  block to record per-file byte counts and first/last packet timestamps
+  (`fileProgressRef` / `taskStartRef` / `taskEndRef`); feeds the timing UI
+- `src/components/Downloader.tsx` — renders the overall task timing card above
+  the file list and passes per-file timing rows to `UploadFileList`
+- `src/components/UploadFileList.tsx` — optional `timings` prop rendering a
+  timing line above each file entry
 - `README.md` — Chinese documentation (command lines and identifiers left unchanged)
 - all `src/components/*`, `src/routes/*`, `src/hooks/useDownloader.ts` — user-visible UI strings localized to Chinese
 - `public/favicon.ico`, `public/images/*` — replaced branding assets
@@ -55,8 +62,14 @@ conflict is confined to the small marked blocks.
 - `custom/base-path.ts` — build-time basepath (`VITE_BASEPATH`, default `/`)
 - `custom/constants.ts` — public STUN list, network check endpoints, 5-minute window
 - `custom/transfer-stats.ts` — speed / total / peak / 5-minute bucket meter
+  (rolling window: `buckets[0]` is the oldest second, the newest sample sits at
+  the right edge of the chart; idle seconds roll in as zeros)
 - `custom/use-transfer-meter.ts` — React hook for cumulative byte counters
 - `custom/components/TransferStats.tsx` — speed, total traffic, 5-minute SVG flow chart
+- `custom/transfer-timing.ts` — HH:MM:SS formatting, remaining-time estimate,
+  per-file timing views, 1-second wall-clock tick hook
+- `custom/components/TransferTiming.tsx` — overall task timing summary card and
+  per-file timing line (elapsed/projected total left, remaining right)
 - `custom/relay-probe.ts` — read-only STUN/TURN/WebSocket/IPv4/IPv6 probes (parallel)
 - `custom/components/NetworkPanel.tsx` — two separate buttons: current network & relay network
 - `custom/relay-profiles.ts` — selectable relay/STUN profiles with `stun:`-only guard

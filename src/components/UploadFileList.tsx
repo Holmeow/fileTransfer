@@ -1,23 +1,49 @@
 import React, { JSX } from 'react'
 import TypeBadge from './TypeBadge'
+// >>> fileTransfer:begin — per-file timing line above each entry
+import { FileTimingLine } from '../../custom/components/TransferTiming'
+// <<< fileTransfer:end
 
 type UploadedFileLike = {
   fileName?: string
   type: string
 }
 
+// >>> fileTransfer:begin — per-file timing line above each entry
+export type FileTimingRow = {
+  elapsed: string
+  total: string
+  remaining: string
+} | null
+// <<< fileTransfer:end
+
 export default function UploadFileList({
   files,
   onRemove,
+  // >>> fileTransfer:begin — per-file timing line above each entry
+  timings,
+  // <<< fileTransfer:end
 }: {
   files: UploadedFileLike[]
   onRemove?: (index: number) => void
+  // >>> fileTransfer:begin — per-file timing line above each entry
+  timings?: Array<FileTimingRow>
+  // <<< fileTransfer:end
 }): JSX.Element {
   const items = files.map((f: UploadedFileLike, i: number) => (
     <div
       key={f.fileName}
       className={`w-full border-b border-stone-300 dark:border-stone-700 last:border-0`}
     >
+      {/* >>> fileTransfer:begin — per-file timing line above each entry */}
+      {timings?.[i] && (
+        <FileTimingLine
+          elapsed={timings[i]!.elapsed}
+          total={timings[i]!.total}
+          remaining={timings[i]!.remaining}
+        />
+      )}
+      {/* <<< fileTransfer:end */}
       <div className="flex justify-between items-center py-2 pl-3 pr-2">
         <p className="truncate text-sm font-medium text-stone-800 dark:text-stone-200">
           {f.fileName}

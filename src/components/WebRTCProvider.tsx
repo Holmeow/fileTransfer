@@ -7,7 +7,7 @@ import React, {
   useMemo,
 } from 'react'
 import Loading from './Loading'
-import type { PeerOptions } from 'peerjs'
+import type { default as Peer, PeerOptions } from 'peerjs'
 import type { DownloadTransport, UploaderTransport } from '../types'
 import { ErrorMessage } from './ErrorMessage'
 

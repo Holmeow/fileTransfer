@@ -15,6 +15,9 @@ import { setRotating } from './useRotatingSpinner'
 // >>> fileTransfer:begin — subpath support
 import { BASE_PATH } from '../../custom/base-path'
 // <<< fileTransfer:end
+// >>> fileTransfer:begin — per-file progress & timing
+import type { FileTiming } from '../../custom/transfer-timing'
+// <<< fileTransfer:end
 export const UPLOADER_LEFT_MESSAGE =
   '上传方已停止分享或连接中断，下载未能完成。请让对方重新分享链接。'
 
@@ -57,6 +60,11 @@ export function useDownloader(
   stopDownload: () => void
   totalSize: number
   bytesDownloaded: number
+  // >>> fileTransfer:begin — per-file progress & timing
+  fileTimings: FileTiming[]
+  taskStart: number | null
+  taskEnd: number | null
+  // <<< fileTransfer:end
 } {
   const { peer } = useWebRTCPeer()
   const [dataConnection, setDataConnection] =
@@ -75,6 +83,21 @@ export function useDownloader(
   const [isDone, setDone] = useState(false)
   const [bytesDownloaded, setBytesDownloaded] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // >>> fileTransfer:begin — per-file progress & timing
+  // Raw progress accumulates in refs (written from protocol callbacks, never
+  // read during render) and is flushed into state alongside bytesDownloaded
+  // so the timing UI re-renders with the same cadence.
+  const fileProgressRef = useRef<FileTiming[]>([])
+  const taskStartRef = useRef<number | null>(null)
+  const taskEndRef = useRef<number | null>(null)
+  const [fileTimings, setFileTimings] = useState<FileTiming[]>([])
+  const [taskStart, setTaskStart] = useState<number | null>(null)
+  const [taskEnd, setTaskEnd] = useState<number | null>(null)
+  const flushTimings = useCallback(() => {
+    setFileTimings([...fileProgressRef.current])
+    setTaskStart(taskStartRef.current)
+  }, [])
+  // <<< fileTransfer:end
 
   useEffect(() => {
     console.log('[Downloader] connecting to uploader', uploaderPeerID)
@@ -117,7 +140,12 @@ export function useDownloader(
           setErrorMessage(null)
         },
         onChunk: () => setRotating(true),
-        onBytes: (count) => setBytesDownloaded((bd) => bd + count),
+        onBytes: (count) => {
+          setBytesDownloaded((bd) => bd + count)
+          // >>> fileTransfer:begin — per-file progress & timing
+          flushTimings()
+          // <<< fileTransfer:end
+        },
         onUploaderError: (message) => setErrorMessage(cleanErrorMessage(message)),
         onReport: () => {
           location.href = `${BASE_PATH}/reported`
@@ -133,7 +161,7 @@ export function useDownloader(
       current.dispose()
       peer.off('error', handleError)
     }
-  }, [peer, uploaderPeerID, location])
+  }, [peer, uploaderPeerID, location, flushTimings])
 
   const submitPassword = useCallback(
     (pass: string) => {
@@ -165,6 +193,33 @@ export function useDownloader(
       abort: (error) => controller.error(error),
     }))
 
+    // >>> fileTransfer:begin — per-file progress & timing: wrap the sinks so
+    // each file's byte count and first/last packet timestamps are recorded.
+    fileProgressRef.current = filesInfo.map(
+      (): FileTiming => ({ startedAt: null, finishedAt: null, bytes: 0 }),
+    )
+    taskStartRef.current = null
+    taskEndRef.current = null
+    const trackedSinks: FileSink[] = sinks.map((sink, i) => ({
+      write: (chunk) => {
+        const fp = fileProgressRef.current[i]
+        if (fp) {
+          const ts = Date.now()
+          if (fp.startedAt == null) fp.startedAt = ts
+          if (taskStartRef.current == null) taskStartRef.current = ts
+          fp.bytes += chunk.byteLength
+        }
+        return sink.write(chunk)
+      },
+      close: () => {
+        const fp = fileProgressRef.current[i]
+        if (fp && fp.finishedAt == null) fp.finishedAt = Date.now()
+        return sink.close()
+      },
+      abort: (error) => sink.abort(error),
+    }))
+    // <<< fileTransfer:end
+
     const downloads = filesInfo.map((info, i) => ({
       name: info.fileName.replace(/^\//, ''),
       size: info.size,
@@ -179,6 +234,12 @@ export function useDownloader(
     downloadPromise
       .then(() => {
         console.log('[Downloader] all files downloaded')
+        // >>> fileTransfer:begin — per-file progress & timing
+        if (taskEndRef.current == null) taskEndRef.current = Date.now()
+        setFileTimings([...fileProgressRef.current])
+        setTaskStart(taskStartRef.current)
+        setTaskEnd(taskEndRef.current)
+        // <<< fileTransfer:end
         download.done()
         setDone(true)
       })
@@ -189,7 +250,9 @@ export function useDownloader(
       })
 
     // A failed transfer aborts the streams above, which fails the download.
-    download.start((_info, i) => sinks[i]).catch(() => {})
+    // >>> fileTransfer:begin — per-file progress & timing: use tracked sinks
+    download.start((_info, i) => trackedSinks[i]).catch(() => {})
+    // <<< fileTransfer:end
   }, [dataConnection, filesInfo, downloadSingle, downloadMultiple])
 
   const stopDownload = useCallback(() => {
@@ -218,5 +281,10 @@ export function useDownloader(
     stopDownload,
     totalSize: filesInfo?.reduce((acc, info) => acc + info.size, 0) ?? 0,
     bytesDownloaded,
+    // >>> fileTransfer:begin — per-file progress & timing
+    fileTimings,
+    taskStart,
+    taskEnd,
+    // <<< fileTransfer:end
   }
 }

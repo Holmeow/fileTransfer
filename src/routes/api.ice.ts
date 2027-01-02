@@ -3,7 +3,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { limitRequest } from '../rate-limit'
 import { peerSignalingFromEnv, stunServersFromEnv } from '../../custom/server/ice'
 
-export async function POST(): Promise<Response> {
+export async function POST(_ctx: { request: Request }): Promise<Response> {
+  // The request is not needed: this endpoint never echoes the caller's host
+  // and never hands out TURN credentials, so it stays STUN-only.
+  void _ctx
   const limited = await limitRequest('ice')
   if (limited) return limited
 

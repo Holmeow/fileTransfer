@@ -36,43 +36,52 @@ export function formatSpeed(bytesPerSec: number): string {
 }
 
 export class TransferMeter {
+  // buckets[0] is the oldest second of the window, buckets[len-1] the newest;
+  // the chart draws the series left (old) to right (now).
   private buckets: number[] = new Array(STATS_WINDOW_SECONDS).fill(0)
-  private bucketStart = 0
+  // Unix second that buckets[0] corresponds to; 0 = window not started yet.
+  private windowStart = 0
   private totalBytes = 0
+
+  // Rolls the window forward so buckets[STATS_WINDOW_SECONDS - 1] always
+  // corresponds to the current wall-clock second. Idle seconds become zeros,
+  // so the curve keeps flowing to the left while time passes.
+  private roll(now: number): void {
+    const idx = Math.floor(now / 1000)
+    if (this.windowStart === 0) this.windowStart = idx
+    const offset = idx - this.windowStart
+    if (offset <= 0) return
+    if (offset >= STATS_WINDOW_SECONDS) {
+      // Nothing in the window is recent enough; start a fresh one.
+      this.buckets.fill(0)
+      this.windowStart = idx
+      return
+    }
+    this.buckets.splice(0, offset)
+    while (this.buckets.length < STATS_WINDOW_SECONDS) this.buckets.push(0)
+    this.windowStart = idx
+  }
 
   record(delta: number, now: number = Date.now()): void {
     if (!Number.isFinite(delta) || delta <= 0) return
-    const idx = Math.floor(now / 1000)
-    if (this.bucketStart === 0) {
-      this.bucketStart = idx
-    }
-    while (this.bucketStart < idx) {
-      this.bucketStart++
-      this.buckets.shift()
-      this.buckets.push(0)
-    }
-    const pos = Math.min(
-      STATS_WINDOW_SECONDS - 1,
-      Math.max(0, idx - this.bucketStart),
-    )
-    this.buckets[pos] += delta
+    this.roll(now)
+    this.buckets[STATS_WINDOW_SECONDS - 1] += delta
     this.totalBytes += delta
   }
 
   snapshot(now: number = Date.now()): TransferSnapshot {
-    const idx = Math.floor(now / 1000)
-    const end = Math.min(
-      STATS_WINDOW_SECONDS - 1,
-      Math.max(0, idx - this.bucketStart),
-    )
-    let sum = 0
-    let count = 0
-    for (let i = Math.max(0, end - 2); i <= end; i++) {
-      sum += this.buckets[i]
-      count++
-    }
+    this.roll(now)
+    const end = STATS_WINDOW_SECONDS - 1
+    // The newest bucket is still filling; extrapolate it from the elapsed
+    // fraction of the second so the live speed stays responsive, and fall
+    // back to the recent full seconds when this one has no data yet.
+    const frac = Math.min(1, Math.max((now % 1000) / 1000, 0.25))
+    const currentRate = this.buckets[end] > 0 ? this.buckets[end] / frac : 0
+    const recentRate =
+      (this.buckets[end - 1] + this.buckets[end - 2]) / 2
+    const speed = currentRate > 0 ? (currentRate + recentRate) / 2 : recentRate
     return {
-      speed: count ? sum / count : 0,
+      speed,
       total: this.totalBytes,
       peak: Math.max(...this.buckets),
       series: [...this.buckets],
@@ -81,7 +90,7 @@ export class TransferMeter {
 
   reset(): void {
     this.buckets = new Array(STATS_WINDOW_SECONDS).fill(0)
-    this.bucketStart = 0
+    this.windowStart = 0
     this.totalBytes = 0
   }
 }
